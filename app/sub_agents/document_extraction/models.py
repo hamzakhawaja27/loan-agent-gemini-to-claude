@@ -103,10 +103,9 @@ class LoanApplicationData(BaseModel):
         "Real Estate",
         "Refinance",
         "Other",
-        "",
     ] = Field(
         default="",
-        description="Purpose of the loan",
+        description="Purpose of the loan, or null if not stated",
     )
     loan_term_months: str = Field(
         default="",

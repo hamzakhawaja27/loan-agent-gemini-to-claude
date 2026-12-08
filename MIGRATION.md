@@ -58,6 +58,41 @@ Columns 1–2 come from the scan. Fill columns 3–6 on day 2, after reading eac
 2. Why would Google's team need to customise their own model?
 3. Will Claude need an equivalent, or does the problem go away?
 
+## Part 1: complete application (SBL-2025-00142)
+
+Run: `uv run adk web` → select app → "Process this loan application for SBL-2025-00142" + attach `data/sample_applications/sample_application_complete.pdf`.
+
+### Prediction (written before the run)
+
+**Agents and order:** The orchestration agent runs first. Then extraction agent → underwriting agent → pricing agent → pauses for human input → a validation or judge agent runs after manual approval.
+
+**Where it stops:** After pricing, waiting for a human to approve.
+
+**Firestore at the pause:** All the important values extracted from the loan document, the underwriting agent's output (credit score, risk profile, etc.) and the pricing agent's output (the price we can offer for the loan).
+
+**Check after the run** (✅ right / ❌ wrong / ❓ can't tell):
+- [ ] Orchestrator runs first
+- [ ] Order is extraction → underwriting → pricing
+- [ ] Pauses for human approval after pricing
+- [ ] Agent after approval is a validation/judge agent
+- [ ] Firestore holds extracted values, underwriting output and pricing output at the pause
+
+### Observed
+
+**First call (check_process_status?):**
+
+**Sub-agent order in Trace:**
+
+**State tab keys (DocumentExtractionAgent_output, UnderwritingAgent_output, PricingAgent_output):**
+
+**Firestore `process_states/SBL-2025-00142` at the pause (step statuses, saved data):**
+
+**After replying "yes" (loan decision agent ran? decision letter appeared?):**
+
+**Rate and payment:** README says 6.50%, $2,940.97. Got: ___ / ___. Match? 
+
+**What I got wrong / surprises:**
+
 ## Decision log
 
 | Date | What I did | What I decided and why | What surprised me |
