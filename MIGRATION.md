@@ -63,3 +63,6 @@ Columns 1–2 come from the scan. Fill columns 3–6 on day 2, after reading eac
 | Date | What I did | What I decided and why | What surprised me |
 |---|---|---|---|
 | 7 Dec | | | |
+
+
+8 Dec: Got it running locally on Gemini. Issues: expired GCP free trial (upgraded to pay-as-you-go), uv not installed, and setup-env only writes the project and region, so I added the model and bucket to .env by hand. Found that Firestore (nam5) and the bucket (us-east1) are both in the US, a data residency issue for an Australian lender, and that the Firestore name is hardcoded. On AWS: CDK instead of Makefile commands, Sydney region, and the table name in config.
