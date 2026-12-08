@@ -1,0 +1,65 @@
+# Migration: Small Business Loan Agent, Gemini → Claude on AWS
+
+Source: google/adk-samples, contrib/python/small-business-loan-agent @ 14e4d8e (Apache 2.0). Baseline tagged `gemini-baseline`.
+
+## Day 1 prediction (write before reading the code)
+
+_How does the orchestrator move a loan PDF through extraction, underwriting, pricing and decision? Fixed order or model-chosen? Where would it stop if a document is missing?_
+
+**Flow:** I think as soon as the pdf lands, the agent breaks down the task into smaller chunks: 1. find out the person's borrowing capacity, 2. find out their credit score, 3. any outstanding loans, 4. identity verification, 5. income verification, etc. It will start many subagents to do these tasks separately. Once an agent finishes a task it will log its results and status in a key value store. Once all agents are done, the central orchestration agent reads everyone's output and makes the decision based on a rubric or criteria which is predefined.
+
+**Order and failure:** The order is not fixed; the agent decides it on the fly. If there is a failure logged in the key value store, the central agent reads it and assumes some information is missing. It drafts a response asking for more information. It keeps track of the progress of each subagent in the key value store, and when the information is provided it only fires off the agents again that required the missing information.
+
+**Check after reading agent.py** (mark each ✅ right / ❌ wrong / ❓ can't tell yet):
+- [ ] Work split by business check (credit, loans, identity, income)
+- [ ] Sub-agents run in parallel
+- [ ] Order decided by the model on the fly
+- [ ] Results and status logged in a key-value store
+- [ ] Orchestrator decides against a predefined rubric
+- [ ] On failure, asks for more info and reruns only the affected agents
+
+## Dependency map
+
+Found with: `grep -rnE "google\.|gemini|firestore|storage|vertex|genai" app/ --include=*.py`
+
+Columns 1–2 come from the scan. Fill columns 3–6 on day 2, after reading each file. Difficulty: L = find-and-replace, M = logic changes, H = redesign.
+
+| File | Google dependency | What it does in this app | AWS / Claude replacement | Difficulty (L/M/H) | Risk / notes |
+|---|---|---|---|---|---|
+| app/agent.py | google.adk: LlmAgent, App, BuiltInPlanner, AgentTool; google.genai.types; GeminiPreview | | | | |
+| app/gemini_custom.py | google.adk.models.Gemini; google.genai: Client, types | | | | |
+| app/sub_agents/document_extraction/agent.py | google.adk LlmAgent; google.genai.types; GeminiPreview; Firestore state callbacks | | | | |
+| app/sub_agents/underwriting/agent.py | google.adk LlmAgent; google.genai.types; GeminiPreview; Firestore state callbacks | | | | |
+| app/sub_agents/pricing/agent.py | google.adk LlmAgent; google.genai.types; GeminiPreview; Firestore state callbacks | | | | |
+| app/sub_agents/loan_decision/agent.py | google.adk LlmAgent; google.genai.types; GeminiPreview; Firestore state callbacks | | | | |
+| app/sub_agents/document_extraction/tools.py | google.cloud.storage (Client); google.genai.types; google.adk: CallbackContext, LlmRequest | | | | |
+| app/sub_agents/{underwriting,pricing,loan_decision}/tools.py | google.adk ToolContext | | | | |
+| app/tools/tools.py | google.adk ToolContext; Firestore state service | | | | |
+| app/callbacks/before_agent_callback.py | google.adk CallbackContext; google.genai.types | | | | |
+| app/callbacks/after_agent_callback/callback.py | google.adk CallbackContext; google.genai: Client, types, GenerateContentConfig | | | | |
+| app/callbacks/before_tool_callback.py | google.adk: BaseTool, ToolContext; Firestore state service | | | | |
+| app/shared_libraries/firestore_utils/state_service.py | google.cloud.firestore: Client, SERVER_TIMESTAMP, ArrayUnion | | | | |
+| app/shared_libraries/firestore_utils/state_callbacks.py | google.adk CallbackContext; Firestore state service | | | | |
+| app/__init__.py | google.auth: default credentials, project ID | | | | |
+| app/shared_libraries/logging_config.py | google.auth and google_genai logger names | | | | |
+| .env, Makefile, pyproject.toml (not caught by the scan) | Vertex AI settings, GCS bucket, Firestore setup, Google packages | | | | |
+
+## Day 1 questions
+
+**app/agent.py**
+1. What type of agent is the root, and what model does it use?
+2. How are the four sub-agents attached: as tools, as sub_agents, or in a sequence?
+3. Which callbacks are attached, and when do they fire?
+4. Where does the orchestrator's instruction come from, and what does it tell the model to do?
+5. Was my prediction right? What did I get wrong?
+
+**app/gemini_custom.py**
+1. What does this class change compared with a standard Gemini model in ADK?
+2. Why would Google's team need to customise their own model?
+3. Will Claude need an equivalent, or does the problem go away?
+
+## Decision log
+
+| Date | What I did | What I decided and why | What surprised me |
+|---|---|---|---|
+| 7 Dec | | | |
