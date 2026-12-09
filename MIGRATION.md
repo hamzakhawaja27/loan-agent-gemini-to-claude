@@ -93,6 +93,40 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 
 **What I got wrong / surprises:**
 
+## Part 2: pause, repair and resume
+
+### Prediction (written before the run)
+
+**Where it stops:** At the extraction agent. It won't be able to extract the information required, so it can't return the correct schema.
+
+**check_process_status, first run:** The orchestrator calls check status first, then moves to the extraction agent, then stops because it can't go any further.
+
+**check_process_status, on resume:** It looks up the status in Firestore by application ID and returns it to the orchestration agent, which then starts the next sub-agent based on that status.
+
+**Firestore extraction step:** Shows the step running, saves whatever information it could extract, then records an error.
+
+**Check after the run** (✅ right / ❌ wrong / ❓ can't tell):
+- [ ] Stops at the extraction agent
+- [ ] Reason: missing information means it can't return the correct schema
+- [ ] First run: check status → extraction → stop
+- [ ] Resume: status looked up in Firestore by application ID and returned to the orchestrator
+- [ ] Resume: orchestrator picks the next sub-agent from that status (doesn't start over)
+- [ ] Firestore extraction step holds partial data plus an error status
+
+### Observed
+
+**Where it stopped and why:**
+
+**check_process_status, first run (path taken, what it returned):**
+
+**Repair (what I changed, where):**
+
+**check_process_status, on resume (path taken, what it returned):**
+
+**Firestore extraction step (status, data, error):**
+
+**What I got wrong / surprises:**
+
 ## Decision log
 
 | Date | What I did | What I decided and why | What surprised me |
@@ -104,11 +138,18 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 
 9 Dec: Ran the complete application (SBL-2025-00142) end to end. Baseline config: gemini-3.8-flash through the Gemini Developer API (AI Studio key), not Vertex. Vertex returned 429 on the first request with both gemini-3.8-flash and gemini-3.5-flash (new pay-as-you-go project), and gemini-3.5-flash isn't offered in us-central1 (404). Fixed a schema bug first: Vertex rejects the empty "" value in the loan_purpose enum. Result: Tier 1, 6.5%, $2,934.92/month, $26,095.33 total interest. This matches the amortisation formula in pricing/tools.py for 60 months; the README's $2,940.97 is out of date, so measured numbers, not docs, are the baseline. Missed check_process_status in my prediction: it runs first on every request and decides new / resume / pending approval / completed / return status.
 
+9 Dec, part 2: In my first repair I typed `complete` instead of `completed`. The resume code (find_resume_point) only counts a step as done if its status is exactly `completed` or `approved`, so it resumed from extraction, which ran with no PDF and saved empty fields over the good data. Nothing validated the status. Second repair (checked with a script before and after) resumed straight to underwriting. Retested an unrepaired application: when the record is pending, it stops correctly. How resume gets the data: check_process_status reads Firestore and copies each completed step's output into session state; ADK then fills `{DocumentExtractionAgent_output}` in underwriting's prompt from session state, so the PDF isn't needed again. Also: no code ever marks an issue resolved.
+
+9 Dec, part 3: Saying "no" at approval isn't recorded. The rejected status exists but is never written, so a rejected loan looks in progress and could be resumed and approved. Improvement: write the rejection (who and when) and treat rejected as final.
+
+
 ## Improvement candidates (design out what the model shouldn't decide)
 
 | # | In the original | Risk | On AWS |
 |---|---|---|---|
 | 1 | The orchestrator model retypes financial figures into its reply; the LLM judge checks afterwards that they match | The model can round, swap or invent a number; the judge is a safety net, not a guarantee | Insert figures into the reply from code (template); the model writes only the wording. Keep the judge for trajectory checks |
 | 2 | check_process_status is a tool the model is told to call first (prompt: "ALWAYS call ... FIRST") | If the model skips it, a halted application could be reprocessed from scratch, bypassing repair and the human gate. The judge only flags the reply afterwards | Run the status check in code (a hook) before the agent starts and pass the result in, so it can't be skipped |
-| 3 | Repair is a manual edit of the Firestore document in the console | No validation, no record of who changed what, easy to edit the wrong field | A small repair API that validates the fix, writes an audit record and updates the status |
+| 3 | Repair is a manual edit of the Firestore document in the console; no code marks an issue resolved | No validation (a typo like `complete` silently re-runs a step); no record of who fixed what | A repair API that accepts only valid statuses, checks the record is consistent, marks the issue resolved (who and when) and resumes |
 | 4 | Infrastructure set up with Makefile CLI commands; Firestore name hardcoded; data stored in the US | Not repeatable or versioned; config buried in code; data residency | CDK stack in ap-southeast-2; table and bucket names in config |
+| 5 | A step re-run without its document saves empty output over existing data; an unknown status is treated as "not done" | Data loss from one typo | Extraction refuses to run or save without a document; an unknown status stops the workflow; conditional writes so completed data can't be overwritten |
+| 6 | A human "no" at approval isn't recorded (`rejected` status defined but never written) | No audit trail; a rejected loan looks in progress and could be resumed and approved | Record the rejection with who and when, and treat rejected as final |
