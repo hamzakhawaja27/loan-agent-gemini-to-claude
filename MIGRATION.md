@@ -101,3 +101,14 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 
 
 8 Dec: Got it running locally on Gemini. Issues: expired GCP free trial (upgraded to pay-as-you-go), uv not installed, and setup-env only writes the project and region, so I added the model and bucket to .env by hand. Found that Firestore (nam5) and the bucket (us-east1) are both in the US, a data residency issue for an Australian lender, and that the Firestore name is hardcoded. On AWS: CDK instead of Makefile commands, Sydney region, and the table name in config.
+
+9 Dec: Ran the complete application (SBL-2025-00142) end to end. Baseline config: gemini-3.8-flash through the Gemini Developer API (AI Studio key), not Vertex. Vertex returned 429 on the first request with both gemini-3.8-flash and gemini-3.5-flash (new pay-as-you-go project), and gemini-3.5-flash isn't offered in us-central1 (404). Fixed a schema bug first: Vertex rejects the empty "" value in the loan_purpose enum. Result: Tier 1, 6.5%, $2,934.92/month, $26,095.33 total interest. This matches the amortisation formula in pricing/tools.py for 60 months; the README's $2,940.97 is out of date, so measured numbers, not docs, are the baseline. Missed check_process_status in my prediction: it runs first on every request and decides new / resume / pending approval / completed / return status.
+
+## Improvement candidates (design out what the model shouldn't decide)
+
+| # | In the original | Risk | On AWS |
+|---|---|---|---|
+| 1 | The orchestrator model retypes financial figures into its reply; the LLM judge checks afterwards that they match | The model can round, swap or invent a number; the judge is a safety net, not a guarantee | Insert figures into the reply from code (template); the model writes only the wording. Keep the judge for trajectory checks |
+| 2 | check_process_status is a tool the model is told to call first (prompt: "ALWAYS call ... FIRST") | If the model skips it, a halted application could be reprocessed from scratch, bypassing repair and the human gate. The judge only flags the reply afterwards | Run the status check in code (a hook) before the agent starts and pass the result in, so it can't be skipped |
+| 3 | Repair is a manual edit of the Firestore document in the console | No validation, no record of who changed what, easy to edit the wrong field | A small repair API that validates the fix, writes an audit record and updates the status |
+| 4 | Infrastructure set up with Makefile CLI commands; Firestore name hardcoded; data stored in the US | Not repeatable or versioned; config buried in code; data residency | CDK stack in ap-southeast-2; table and bucket names in config |
