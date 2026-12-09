@@ -159,11 +159,15 @@ async def llm_judge_gate(
             final_response=final_response or "No response",
         )
 
-        location = os.getenv("GOOGLE_CLOUD_LOCATION")
-        client = Client(
-            project=os.getenv("GOOGLE_CLOUD_PROJECT"),
-            location=location if location is not None else "global",
-        )
+        # Gemini Developer API (GOOGLE_API_KEY) rejects project/location;
+        # only pass them when running against Vertex AI.
+        if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("true", "1"):
+            client = Client(
+                project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+                location=os.getenv("GOOGLE_CLOUD_LOCATION") or "global",
+            )
+        else:
+            client = Client()
         judge_response = await client.aio.models.generate_content(
             model=JUDGE_MODEL,
             contents=judge_input,

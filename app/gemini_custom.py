@@ -22,13 +22,16 @@ from google.genai import Client, types
 class GeminiPreview(Gemini):
     @cached_property
     def api_client(self) -> Client:
-        project = os.getenv("GOOGLE_CLOUD_PROJECT")
-        location = os.getenv("GOOGLE_CLOUD_LOCATION")
-        return Client(
-            project=project,
-            location=location if location is not None else "global",
-            http_options=types.HttpOptions(
-                headers=self._tracking_headers(),
-                retry_options=self.retry_options,
-            ),
+        http_options = types.HttpOptions(
+            headers=self._tracking_headers(),
+            retry_options=self.retry_options,
         )
+        # Gemini Developer API (GOOGLE_API_KEY) rejects project/location;
+        # only pass them when running against Vertex AI.
+        if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("true", "1"):
+            return Client(
+                project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+                location=os.getenv("GOOGLE_CLOUD_LOCATION") or "global",
+                http_options=http_options,
+            )
+        return Client(http_options=http_options)
