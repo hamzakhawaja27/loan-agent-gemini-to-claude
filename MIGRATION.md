@@ -155,3 +155,23 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 | 4 | Infrastructure set up with Makefile CLI commands; Firestore name hardcoded; data stored in the US | Not repeatable or versioned; config buried in code; data residency | CDK stack in ap-southeast-2; table and bucket names in config |
 | 5 | A step re-run without its document saves empty output over existing data; an unknown status is treated as "not done" | Data loss from one typo | Extraction refuses to run or save without a document; an unknown status stops the workflow; conditional writes so completed data can't be overwritten |
 | 6 | A human "no" at approval isn't recorded (`rejected` status defined but never written) | No audit trail; a rejected loan looks in progress and could be resumed and approved | Record the rejection with who and when, and treat rejected as final |
+
+## Defence check 1 (15 Dec): about 7/10
+
+Consistent gap: specifics (mechanism, numbers, the why). Practise saying the tightened answers out loud.
+
+**Q1. Walk me from PDF upload to decision letter. (7/10)**
+Fix: check_process_status is a tool the model calls (decides new vs resume); the callback before each tool is the guard that blocks. Firestore is for resume, not just tracing. Mention the judge, and the pause on a missing field.
+> When the user uploads a PDF with a loan ID, a callback pulls the ID into session state and stores the PDF. The orchestrator first calls check_process_status, which decides whether this is new or a resume and loads any completed steps. It then calls four sub-agents in order: extraction reads the PDF into structured fields; underwriting checks eligibility against internal records and the rules; pricing sets the tier, rate and payment in code; then it pauses for human approval, and only on a yes does the decision agent produce the decision letter. Before every sub-agent call, a guard reads the status and blocks if the application is pending, failed or completed. Each agent's output goes into session state for the next agent, and into Firestore so a paused application can resume later; if a critical field is missing, it pauses until a human repairs it. Before any reply reaches the user, an LLM judge checks it against the agents' outputs.
+
+**Q2. What's the riskiest part of the migration, and how are you managing it? (6/10)**
+Fix: name the controls (two steps, parity bar set first, one agent at a time), and name state/resume as the riskiest technical piece.
+> The biggest risk is quality: does it still give the same answers? So I fixed a parity bar before running anything, built an eval set, recorded the Gemini baseline, and migrated in two steps, model first, then framework, so any regression has one cause. The riskiest piece technically is state and resume: moving from Firestore to DynamoDB. I've seen how a one-word status typo re-ran a step and wiped data, so I'm validating statuses and using conditional writes so a completed step can't be overwritten.
+
+**Q3. Why set the parity bar before running Claude, and what's on it? (7/10)**
+Fix: answer the timing: setting it first stops you moving the goalposts.
+> I set it before running Claude so I couldn't move the goalposts; otherwise parity just becomes whatever the new model scores. The zero-tolerance items: critical extracted fields, the eligibility decision, the rate and payment, halting on a missing field, and never deciding without human approval. Other fields need 95%, the summary must pass the judge, p95 latency must stay within 2x the baseline, and cost is reported per application so we pick the cheapest mix that clears the bar.
+
+**Q4. What did you learn from running the original that changed your design? (7.5/10)**
+Fix: get the cause chain exact; repair through a validating function (exposed as a tool if in chat), not the model writing statuses; only claim what's built.
+> Running the original, I paused an application, then repaired it by hand and typed `complete` instead of `completed`. The resume logic didn't recognise it, re-ran extraction without the PDF, and overwrote good data with blanks. Three gaps: no status validation, no check for a missing document, and nothing protecting completed data. So the AWS version has a repair function that only accepts valid statuses, extraction refuses to run without a document, and DynamoDB conditional writes mean a completed step can't be overwritten.
