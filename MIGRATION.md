@@ -145,6 +145,8 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 9 Dec, part 3: Saying "no" at approval isn't recorded. The rejected status exists but is never written, so a rejected loan looks in progress and could be resumed and approved. Improvement: write the rejection (who and when) and treat rejected as final.
 
 
+15 Dec: Migration design and parity bar written (DESIGN.md); defence check 1 passed (~7/10). Labelled 20 eval cases by applying the rules by hand (evals/test_cases.csv), 18/20 first time. Found gaps in the rulebook: no rule for loan ratio 0.5 to 0.75 on large businesses, under 3 years with revenue over 500k, revenue under 200k, the exact 500k boundary, or which rule wins when two match; and nothing defines risk flags (Tier 1 vs Tier 2 is the model's judgement). Labelling convention: no rule applies means REVIEW; several apply means the strictest wins; risk flags assumed (loan ratio over 0.5, debt over 50% of revenue, mismatch on a critical field). Generated the 20 PDFs and the bank's record for each (evals/generate_eval_set.py, loan IDs SBL-2026-00101 to 00120). One baseline code change: underwriting/tools.py now also loads evals/mock_internal_records.json, otherwise every test case is compared against the Coffee Roasters record.
+
 ## Improvement candidates (design out what the model shouldn't decide)
 
 | # | In the original | Risk | On AWS |
@@ -155,6 +157,7 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 | 4 | Infrastructure set up with Makefile CLI commands; Firestore name hardcoded; data stored in the US | Not repeatable or versioned; config buried in code; data residency | CDK stack in ap-southeast-2; table and bucket names in config |
 | 5 | A step re-run without its document saves empty output over existing data; an unknown status is treated as "not done" | Data loss from one typo | Extraction refuses to run or save without a document; an unknown status stops the workflow; conditional writes so completed data can't be overwritten |
 | 6 | A human "no" at approval isn't recorded (`rejected` status defined but never written) | No audit trail; a rejected loan looks in progress and could be resumed and approved | Record the rejection with who and when, and treat rejected as final |
+| 7 | Underwriting reports mismatches between the application and the bank's records (validation_status NO MATCH, discrepancies) but nothing defines what a mismatch does to the decision; only INELIGIBLE pauses the workflow | A business overstating revenue could be priced as Tier 1 or 2, depending on the model's judgement | A significant mismatch on a critical field (revenue, EIN, owner) forces REVIEW and pauses for a human, decided in code |
 
 ## Defence check 1 (15 Dec): about 7/10
 

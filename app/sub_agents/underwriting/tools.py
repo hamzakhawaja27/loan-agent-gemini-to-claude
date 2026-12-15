@@ -15,6 +15,7 @@
 """Tools for the Underwriting Agent — mock internal data lookup."""
 
 import json
+from pathlib import Path
 
 from google.adk.tools.tool_context import ToolContext
 
@@ -49,6 +50,12 @@ MOCK_INTERNAL_RECORDS = {
         "account_standing": "Good",
     },
 }
+
+# Eval set: the bank's records for the 20 test applications (evals/generate_eval_set.py).
+# Without these, every unknown loan ID falls back to the Coffee Roasters record above.
+_EVAL_RECORDS = Path(__file__).resolve().parents[3] / "evals" / "mock_internal_records.json"
+if _EVAL_RECORDS.exists():
+    MOCK_INTERNAL_RECORDS.update(json.loads(_EVAL_RECORDS.read_text()))
 
 
 def get_internal_business_data(tool_context: ToolContext) -> dict:
