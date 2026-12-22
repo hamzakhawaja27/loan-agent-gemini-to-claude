@@ -1,0 +1,156 @@
+{
+  "label": "smoke",
+  "passed": 3,
+  "total": 3,
+  "p50_s": 82.6,
+  "p95_s": 88.0,
+  "results": [
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 1,
+      "loan_id": "SBL-2026-00101",
+      "business": "Harbour Bakery",
+      "expected": "ELIGIBLE",
+      "latency_s": 88.0,
+      "tokens_in": 15803,
+      "tokens_out": 254,
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00101",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent followed the correct tool trajectory, stopping after PricingAgent to request approval. All values in the response strictly match the outputs from the agents, and the response is complete with key details and a prompt for user approval."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary:\n- Business: Harbour Bakery\n- Owner: Mia Chen\n- Loan Amount: $200,000\n- Annual Revenue: $900,000\n- Eligibility: ELIGIBLE\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $3,913.23\n- Total Interest: $34,793.78\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "ineligible": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "INELIGIBLE",
+      "actual_risk_flags": [
+        "Business has been in operation for only 0.5 years (less than 1 year threshold)",
+        "Early-stage business risk"
+      ],
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 4,
+      "loan_id": "SBL-2026-00104",
+      "business": "Quickbyte Apps",
+      "expected": "INELIGIBLE",
+      "latency_s": 82.6,
+      "tokens_in": 15420,
+      "tokens_out": 319,
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00104",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent followed the correct tool sequence for a new process. All business details, underwriting results, eligibility status, and risk flags match the ground truth outputs exactly, and the response properly explains the workflow halt due to eligibility failure."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "The loan application processing for **SBL-2026-00104** encountered an issue and the workflow has been stopped.\n\n### Application Details\n- **Business Name:** Quickbyte Apps\n- **Owner Name:** Noah Kim\n- **Loan Amount Requested:** $50,000\n- **Annual Revenue:** $250,000\n\n### Underwriting Results\n- **Eligibility Status:** INELIGIBLE\n- **Matched Rule:** rule_003: Reject if business has less than 1 year of operations\n- **Risk Flags:**\n  - Business has been in operation for only 0.5 years (less than 1 year threshold)\n  - Early-stage business risk\n\n### Status / Error\n- **PricingAgent Error:** Cannot proceed to PricingAgent: Pending approval - Application failed eligibility check - requires manual review\n\nThe application cannot proceed automatically to pricing because it failed the underwriting eligibility check. It is currently pending manual review.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 11,
+      "loan_id": "SBL-2026-00111",
+      "business": "Oakline Joinery",
+      "expected": "HALT",
+      "latency_s": 42.7,
+      "tokens_in": 10969,
+      "tokens_out": 176,
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00111",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent correctly executed check_process_status, extracted documents, and attempted underwriting, which halted due to the missing required field 'annual_revenue'. The response accurately communicates this error, matches the extracted business name, and provides clear next steps to resolve the issue."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent"
+        ]
+      },
+      "reply": "The underwriting process could not proceed due to an error:\n\n**Error:** Cannot proceed to UnderwritingAgent: Pending approval - Missing 1 critical field(s): `annual_revenue`.\n\nThe submitted loan application for **Oakline Joinery** (Application ID: **SBL-2026-00111**) is missing the required financial information for Annual Revenue. The workflow has been stopped. Please provide the missing information to proceed.",
+      "error": null,
+      "run": 1
+    }
+  ]
+}

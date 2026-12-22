@@ -1,0 +1,69 @@
+{
+  "label": "tokencheck",
+  "passed": 1,
+  "total": 1,
+  "p50_s": 87.2,
+  "p95_s": 87.2,
+  "by_category": {
+    "rule_defined": [
+      1,
+      1
+    ]
+  },
+  "results": [
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 1,
+      "loan_id": "SBL-2026-00101",
+      "business": "Harbour Bakery",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 87.2,
+      "tokens_in": 15572,
+      "tokens_out": 235,
+      "all_tokens_in": 24881,
+      "all_tokens_out": 4423,
+      "model_calls": 11,
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00101",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory strictly followed the required pattern (check_process_status through PricingAgent, then stopped for user confirmation). All details and financial metrics in the summary match the agent outputs exactly, and the response properly requests approval before proceeding to the LoanDecisionAgent."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary:\n- Business: Harbour Bakery\n- Owner: Mia Chen\n- Loan Amount: $200,000\n- Annual Revenue: $900,000\n- Eligibility: ELIGIBLE\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $3,913.23\n- Total Interest: $34,793.78\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    }
+  ]
+}
