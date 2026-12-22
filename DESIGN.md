@@ -68,10 +68,11 @@ Found by running and breaking the original (details in MIGRATION.md).
 | CDK, everything in ap-southeast-2 | Imperative Makefile commands; Firestore and the bucket in the US |
 | Fail-closed guard; extraction refuses with no document; conditional writes so completed steps can't be overwritten | The guard allows calls when it can't confirm the status; a re-run without the PDF overwrote good data |
 | Record rejections (who and when) and treat rejected as final | A human "no" isn't saved, so a rejected loan looks in progress and could be resumed and approved |
+| PDF only to extraction: stored in S3, loaded by the extraction tool; the orchestrator gets just the loan ID | The PDF sits in the orchestrator's conversation and is resent on every call, though only extraction reads it; injected text reaches the orchestrator |
+| Prompt caching (system prompt and tools), measured with and without on the 20 cases | Every orchestrator call resends the same prefix at full price (~5 calls per application) |
 
 **Next steps (README):**
 - Insert financial figures into replies from code rather than having the model retype them; for now the LLM judge's grounding check covers it
-- Prompt caching (Anthropic API)
 - Move model calls to Bedrock (`au.` inference profile) and add Bedrock Guardrails
 
 ## 6. Parity bar (set before seeing any Claude results)
@@ -101,3 +102,5 @@ Measured on the same 20-case eval set as the Gemini baseline.
 **Trade-off:** model calls leave AWS and Australia, which weakens the residency argument for the model layer (data at rest stays in Sydney). In production I'd switch to Bedrock with an Australian (`au.`) inference profile, which is a configuration change, not a redesign: Strands' `AnthropicModel` becomes `BedrockModel` (or the Anthropic SDK's `AnthropicBedrock` client), plus the model ID.
 
 **Update (22 Dec):** the use-case form was accepted, so Claude 4.x is now reachable on Bedrock, but the daily token quota is near zero (increase requested, no timeline) and Claude 5.5 is still blocked for new accounts. Bedrock access on a new account is gated by account checks and quotas, not just enabling a model. Staying on the Anthropic API for the whole build.
+
+**Update (22 Dec, later):** Bedrock enabled in Sydney with reduced quotas: Sonnet 4.6 and Haiku 4.5 work (10 requests/min, default 10,000), all 5.x models are at 0. Decision unchanged: build on the Anthropic API, then move model calls to Bedrock at the end (via Bedrock's Anthropic-compatible endpoint, Mantle, if it serves Claude in Sydney; otherwise Strands' `BedrockModel`) and run the 20 cases once to prove the switch is a config change.

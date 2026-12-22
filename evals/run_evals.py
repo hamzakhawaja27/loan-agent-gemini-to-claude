@@ -43,7 +43,17 @@ from generate_eval_set import build, loan_id  # noqa: E402
 # Wrapping the SDK's async generate_content counts every call: orchestrator, sub-agents and the judge.
 from google.genai import models as _genai_models  # noqa: E402
 
-TOKENS = {"in": 0, "out": 0, "calls": 0}
+TOKENS = {"in": 0, "out": 0, "calls": 0, "per_call": []}
+
+
+def _caller(kwargs):
+    """Short label for who made the call: the start of its system instruction."""
+    cfg = kwargs.get("config")
+    si = getattr(cfg, "system_instruction", None) if cfg is not None else None
+    if si is not None and not isinstance(si, str):
+        parts = getattr(si, "parts", None) or []
+        si = " ".join(getattr(p, "text", "") or "" for p in parts)
+    return " ".join((si or "").split())[:60]
 _original_generate = _genai_models.AsyncModels.generate_content
 
 
@@ -54,6 +64,13 @@ async def _counting_generate(self, *args, **kwargs):
         TOKENS["in"] += usage.prompt_token_count or 0
         TOKENS["out"] += (usage.candidates_token_count or 0) + (getattr(usage, "thoughts_token_count", 0) or 0)
     TOKENS["calls"] += 1
+    TOKENS["per_call"].append({
+        "n": TOKENS["calls"],
+        "caller": _caller(kwargs),
+        "prompt_tokens": getattr(usage, "prompt_token_count", None) if usage else None,
+        "cached_tokens": getattr(usage, "cached_content_token_count", None) if usage else None,
+        "out_tokens": ((usage.candidates_token_count or 0) + (getattr(usage, "thoughts_token_count", 0) or 0)) if usage else None,
+    })
     return response
 
 
@@ -166,7 +183,7 @@ async def run_case(runner, sessions, state_service, row: dict) -> dict:
     )
 
     tool_calls, reply, tokens_in, tokens_out, error = [], "", 0, 0, None
-    TOKENS.update({"in": 0, "out": 0, "calls": 0})
+    TOKENS.update({"in": 0, "out": 0, "calls": 0, "per_call": []})
     start = time.perf_counter()
     try:
         async for event in runner.run_async(user_id=USER_ID, session_id=session.id, new_message=message):
@@ -200,6 +217,7 @@ async def run_case(runner, sessions, state_service, row: dict) -> dict:
         "all_tokens_in": TOKENS["in"],
         "all_tokens_out": TOKENS["out"],
         "model_calls": TOKENS["calls"],
+        "per_call_tokens": list(TOKENS["per_call"]),
         "tool_calls": tool_calls,
         "judge": state.get("_llm_judge_audit"),
         "reply": reply,

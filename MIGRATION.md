@@ -149,7 +149,12 @@ Run: `uv run adk web` → select app → "Process this loan application for SBL-
 
 21 Dec: Gemini baseline 17/20 (13/13 rule-defined, 4/7 gap); see Eval results. Set up a personal AWS account on the Free plan. Bedrock blocked every Claude model (5.5: not available for this account; 4.x: use-case form not submitted; nothing enabled on the Free plan). Decided to use the Anthropic API directly for the model and keep everything else on AWS (DESIGN.md section 7).
 
-22 Dec: Bedrock use-case form accepted; Claude 4.x reachable but daily token quota near zero (increase requested), 5.5 still blocked. Committed to the Anthropic API for the whole build; plan and design updated. Switching to Bedrock later is a config change.
+22 Dec: Bedrock: use-case form accepted, then access enabled in Sydney with reduced quotas (Sonnet 4.6 / Haiku 4.5 at 10 requests/min vs 10,000 default; every 5.x model at 0). Decision: build on the Anthropic API, move to Bedrock at the end and prove it with one 20-case run. Harness now counts every model call (sub-agents, judge, thinking) and logs tokens per call: case 1 = 11 calls, 25.5k in / 4.7k out, ~US$0.037 per application on Gemini (intro rate; ~US$0.074 from 1 Jan). Found that the orchestrator resends the same prefix (system prompt, tools, PDF) on ~5 calls; added improvements #9 (prompt caching) and #10 (PDF only to extraction, via S3).
+
+Concepts learned (22 Dec):
+- Prompt caching stores the model's K and V for an exact prompt prefix, on the provider's GPUs; the model weights don't change. Static parts go first. Write 1.25x, read 0.1x; 5-min TTL reset on every hit (1-hour option at 2x write); shared across requests in the account, not per session. Saves most when a big, stable prefix is reused constantly; output is never cached.
+- Answer caching (same question, saved answer) is a different, app-level cache.
+- The same PDF costs very different tokens per model: Claude sends extracted text plus a page image (thousands of tokens a page); Gemini compresses a page to ~258 tokens. Compare cost per application measured in runs, not price per token.
 
 ## Eval results
 
@@ -165,7 +170,7 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 | claude-step1 | | Claude via Anthropic API (LiteLLM), ADK, local | | | | | | | |
 | claude-aws | | Claude via Anthropic API, Strands, AgentCore Sydney | | | | | | | |
 
-Tokens: orchestrator only so far (~15,000 in, ~235 out per case); sub-agent calls inside AgentTool aren't counted yet, so cost per application isn't measured yet.
+Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
 
 ### Gemini baseline findings (21 Dec)
 
@@ -198,6 +203,8 @@ Tokens: orchestrator only so far (~15,000 in, ~235 out per case); sub-agent call
 | 6 | A human "no" at approval isn't recorded (`rejected` status defined but never written) | No audit trail; a rejected loan looks in progress and could be resumed and approved | Record the rejection with who and when, and treat rejected as final |
 | 7 | Underwriting reports mismatches between the application and the bank's records (validation_status NO MATCH, discrepancies) but nothing defines what a mismatch does to the decision; only INELIGIBLE pauses the workflow | A business overstating revenue could be priced as Tier 1 or 2, depending on the model's judgement | A significant mismatch on a critical field (revenue, EIN, owner) forces REVIEW and pauses for a human, decided in code |
 | 8 | The LLM judge is a consistency checker (do the reply's values match the agents' outputs, was the tool order right) running on another LLM call; it approved all 20 baseline replies, including 3 wrong decisions | It does no real judgement, adds a model call per turn (cost, latency), and as an LLM it can itself hallucinate or vary between runs | Replace it with code: compare the figures and fields in the reply with the agents' outputs, and check the tool order. Deterministic, cheaper, faster. Keep an LLM only for anything genuinely subjective |
+| 9 | No prompt caching: the orchestrator makes ~5 calls per application, and each resends the system prompt, tool definitions and the PDF (~62% of input tokens are the orchestrator's, case 1) | Paying full input price for the same prefix 5 times per application; slower first token | Prompt caching on the Anthropic API: static parts first (system prompt, tools, then the PDF), `cache_control` breakpoint after them, 5-minute TTL (calls happen within ~2 min; each hit resets the timer). Expected ~67% off the repeated part (1.25x write once, 0.1x reads); measure total saving per application by running the 20 cases with and without caching, using cache_creation / cache_read tokens from the API response |
+| 10 | The PDF arrives in the user message to the orchestrator, so it sits in the orchestrator's conversation and is resent on all ~5 of its calls, though only extraction reads it | Paying for the PDF ~5 times per application (several thousand tokens per page on Claude); injected text in the PDF reaches the agent that controls the workflow | PDF stored in S3; the orchestrator gets only the loan ID; the extraction tool loads the PDF from S3 and attaches it to its own Claude call, once. Removes the PDF from the orchestrator entirely (better than caching it) and keeps injection away from the orchestrator |
 
 ## Defence check 1 (15 Dec): about 7/10
 
