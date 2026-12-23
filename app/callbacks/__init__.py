@@ -20,6 +20,9 @@ from app.callbacks.after_agent_callback import (
 from app.callbacks.before_agent_callback import (
     extract_request_id_from_request,
 )
+from app.callbacks.before_model_callback import (
+    strip_documents_from_orchestrator,
+)
 from app.callbacks.before_tool_callback import (
     before_tool_callback_check_process_status,
 )
@@ -28,4 +31,5 @@ __all__ = [
     "before_tool_callback_check_process_status",
     "extract_request_id_from_request",
     "llm_judge_gate",
+    "strip_documents_from_orchestrator",
 ]

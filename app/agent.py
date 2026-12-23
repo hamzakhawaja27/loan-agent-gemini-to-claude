@@ -39,6 +39,7 @@ from app.callbacks import (
     before_tool_callback_check_process_status,
     extract_request_id_from_request,
     llm_judge_gate,
+    strip_documents_from_orchestrator,
 )
 from app.model_factory import make_model
 from app.prompt import ORCHESTRATOR_PROMPT
@@ -70,6 +71,7 @@ root_agent = LlmAgent(
         thinking_config=ThinkingConfig(include_thoughts=False)
     ),
     before_agent_callback=extract_request_id_from_request,
+    before_model_callback=strip_documents_from_orchestrator,
     before_tool_callback=before_tool_callback_check_process_status,
     after_agent_callback=llm_judge_gate,
     tools=[
