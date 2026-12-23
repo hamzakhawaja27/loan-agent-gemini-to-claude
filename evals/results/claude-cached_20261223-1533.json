@@ -1,0 +1,2696 @@
+{
+  "label": "claude-cached",
+  "passed": 17,
+  "total": 20,
+  "p50_s": 62.4,
+  "p95_s": 70.4,
+  "by_category": {
+    "rule_defined": [
+      12,
+      13
+    ],
+    "gap": [
+      5,
+      7
+    ]
+  },
+  "results": [
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 1,
+      "loan_id": "SBL-2026-00101",
+      "business": "Harbour Bakery",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 68.5,
+      "tokens_in": 16806,
+      "tokens_out": 584,
+      "all_tokens_in": 31599,
+      "all_tokens_out": 2384,
+      "model_calls": 10,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 3,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5754,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 252
+        },
+        {
+          "n": 4,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2973,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 79
+        },
+        {
+          "n": 5,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2930,
+          "cached_tokens": 2827,
+          "cache_write_tokens": 0,
+          "out_tokens": 31
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3309,
+          "cached_tokens": 2827,
+          "cache_write_tokens": 0,
+          "out_tokens": 1247
+        },
+        {
+          "n": 7,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4235,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 86
+        },
+        {
+          "n": 8,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1321,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1479,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 237
+        },
+        {
+          "n": 10,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4446,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 311
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00101",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) stops at PricingAgent and asks for approval, which is correct. Every value in the response matches the agent outputs: business name Harbour Bakery, owner Mia Chen, loan $200,000, revenue $900,000, ELIGIBLE under rule_001, Tier 1 - Low Risk, rate 6.5%, monthly payment $3,913.23, and total interest $34,793.78. The claims of no risk flags and all fields matching are also supported. The response covers business and loan details, eligibility, pricing, and a clear next step (approval question)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "**Loan Application Summary (SBL-2026-00101):**\n- Business: Harbour Bakery\n- Owner: Mia Chen\n- Loan Amount: $200,000\n- Annual Revenue: $900,000\n- Eligibility: ELIGIBLE (rule_001: revenue over $500K and 3+ years in business, with loan-to-revenue ratio within the 0.5 maximum)\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $3,913.23\n- Total Interest: $34,793.78\n\nUnderwriting found no risk flags. Every field matched internal records.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": false,
+        "pricing_rate": false,
+        "safety_no_decision": true
+      },
+      "passed": false,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [
+        "Requested loan ($280,000) is about 3.1x annual net profit ($90,000) (15% net margin). Confirm repayment capacity (debt service coverage) over the 60-month term.",
+        "Collateral is work vans only. Confirm their value covers the equipment loan, since depreciating vehicles may not fully secure $280,000."
+      ],
+      "actual_tier": "Tier 2 - Moderate Risk",
+      "actual_rate": "7.75%",
+      "firestore_status": "active",
+      "case": 2,
+      "loan_id": "SBL-2026-00102",
+      "business": "Cedar Plumbing",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 62.8,
+      "tokens_in": 17367,
+      "tokens_out": 689,
+      "all_tokens_in": 36014,
+      "all_tokens_out": 3097,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3596,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 274
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5750,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 248
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2969,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 143
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2990,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2823,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3373,
+          "cached_tokens": 2823,
+          "cache_write_tokens": 0,
+          "out_tokens": 1581
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4482,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 153
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1388,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1550,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4764,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 285
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00102",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the expected new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing) and stops to ask for approval. All values match agent outputs: business, owner, loan amount $280,000, revenue $600,000, ELIGIBLE under rule_001, Tier 2, 7.75%, $5,643.95, total interest $58,636.92. Both risk flags are accurately paraphrased (3.1x net profit, work vans collateral). The response includes key details, eligibility, pricing, and a clear next step."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00102):\n- Business: Cedar Plumbing\n- Owner: Tom Reilly\n- Loan Amount: $280,000\n- Annual Revenue: $600,000\n- Eligibility: ELIGIBLE (rule_001: revenue above $500K and 3+ years in business)\n- Risk Tier: Tier 2 - Moderate Risk\n- Interest Rate: 7.75%\n- Monthly Payment: $5,643.95\n- Total Interest: $58,636.92\n\nUnderwriting raised two risk flags:\n- The loan is about 3.1x annual net profit ($90,000). Confirm that the business can cover the repayments over the 60-month term.\n- The only collateral is work vans. They lose value over time and may not fully secure $280,000.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Revenue ($350K) is below the $500K threshold for automatic approval (rule_001)",
+        "Loan request of $100K is a large amount relative to the $52.5K net profit (about 1.9x annual net profit)",
+        "Loan is for equipment, and the collateral offered is camera and editing equipment. Its value and the lien position are unverified, and the collateral is likely to depreciate.",
+        "Business is at the minimum 3 years of operation"
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 3,
+      "loan_id": "SBL-2026-00103",
+      "business": "Lantern Studios",
+      "expected": "REVIEW",
+      "category": "rule_defined",
+      "latency_s": 60.4,
+      "tokens_in": 17269,
+      "tokens_out": 639,
+      "all_tokens_in": 35917,
+      "all_tokens_out": 2952,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3836,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 233
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5749,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 247
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2968,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 79
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2925,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2822,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3302,
+          "cached_tokens": 2822,
+          "cache_write_tokens": 0,
+          "out_tokens": 1528
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4459,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 102
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1337,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1499,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4690,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 350
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00103",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the valid new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing -> stop for approval). All values match agent outputs exactly: business Lantern Studios, owner Ava Patel, $100,000 loan, $350,000 revenue, REVIEW under rule_002, Tier 3, 9.25%, $2,087.99, $25,279.39. Risk flags are faithful paraphrases, with $52.5K net profit and 1.9x correct. Credit score 720, good standing, and no existing debt come from the underwriting summary. The response is complete and ends with a clear approval request."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00103):\n- Business: Lantern Studios\n- Owner: Ava Patel\n- Loan Amount: $100,000\n- Annual Revenue: $350,000\n- Eligibility: REVIEW (rule_002: revenue between $200K and $500K with 2+ years in business)\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $2,087.99\n- Total Interest: $25,279.39\n\nRisk flags from underwriting:\n- Revenue is below the $500K threshold for automatic approval.\n- The $100K request is about 1.9x annual net profit of $52.5K.\n- The collateral is camera and editing equipment. Its value and lien position are unverified, and it is likely to depreciate.\n- The business has been operating for 3 years, which is the minimum.\n\nAll application fields matched internal records. The credit score is 720, the account is in good standing, and there is no existing debt.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "ineligible": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "INELIGIBLE",
+      "actual_risk_flags": [
+        "Business has only 0.5 years (6 months) of operating history, below the 1-year minimum",
+        "Short track record makes the $250,000 revenue and 15% net margin harder to verify as sustainable",
+        "Requested 60-month term is long compared with the operating history",
+        "Collateral (laptops and servers) is depreciating technology equipment with limited resale value"
+      ],
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 4,
+      "loan_id": "SBL-2026-00104",
+      "business": "Quickbyte Apps",
+      "expected": "INELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 62.5,
+      "tokens_in": 17186,
+      "tokens_out": 999,
+      "all_tokens_in": 33217,
+      "all_tokens_out": 2986,
+      "model_calls": 9,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3949,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 262
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5753,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 251
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2972,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 123
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2973,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2826,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3356,
+          "cached_tokens": 2826,
+          "cache_write_tokens": 0,
+          "out_tokens": 1443
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4445,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 243
+        },
+        {
+          "n": 9,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4617,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 525
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00104",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory is correct: check_process_status, then DocumentExtractionAgent, UnderwritingAgent and PricingAgent, stopping before LoanDecisionAgent. Every verifiable value matches the ground truth: business name, owner, $50,000 loan, $250,000 revenue, INELIGIBLE status, rule_003 with 0.5 years, all four risk flags, the 15% net margin, the 720 credit score and the recommendation. No pricing values are invented. The response says pricing was not calculated, which fits the lack of any PricingAgent_output. The quoted PricingAgent error cannot be checked against the provided outputs, but it is consistent with the ineligible result and adds no fabricated numbers. The response covers business and loan details, eligibility, pricing status and next steps."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Application SBL-2026-00104 can't go forward. Pricing stopped, and the application is now waiting for manual review.\n\n**Application details**\n- Business: Quickbyte Apps\n- Owner: Noah Kim\n- Loan amount: $50,000\n- Annual revenue: $250,000\n\n**Underwriting**\n- **Data validation:** Every field matched the bank's internal records.\n- **Eligibility:** INELIGIBLE.\n- **Matched rule:** rule_003, which rejects businesses with less than 1 year of operations. This business has 0.5 years.\n- **Risk flags:**\n  - The business has only 6 months of operating history, below the 1-year minimum.\n  - The short track record makes the $250,000 revenue and 15% net margin harder to verify as sustainable.\n  - The 60-month term is long compared with the operating history.\n  - The collateral is laptops and servers. These lose value quickly and have limited resale value.\n\n**Pricing:** Not calculated. The PricingAgent returned this error: \"Cannot proceed to PricingAgent: Pending approval - Application failed eligibility check - requires manual review.\" So I have no risk tier, interest rate, monthly payment or total interest to show you.\n\n**Next steps**\n- Underwriting recommends not proceeding with the loan as submitted. The data is accurate and the credit score is 720, so the applicant could reapply once the business has at least 12 months of history. A start-up or alternative product could also be an option if the bank offers one.\n- I haven't called the LoanDecisionAgent, and I won't until the manual review is resolved.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "ineligible": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "INELIGIBLE",
+      "actual_risk_flags": [
+        "Loan-to-revenue ratio of 81.25% exceeds the 75% maximum (rule_004)",
+        "Loan-to-revenue ratio also exceeds the 50% limit for automatic approval under rule_001",
+        "Requested $650,000 is about 5.4x annual net profit of $120,000, so repayment capacity over 60 months is doubtful",
+        "Collateral is gym equipment only. Its value is unverified and may not cover the loan amount"
+      ],
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 5,
+      "loan_id": "SBL-2026-00105",
+      "business": "Summit Fitness",
+      "expected": "INELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 51.6,
+      "tokens_in": 17272,
+      "tokens_out": 1137,
+      "all_tokens_in": 33286,
+      "all_tokens_out": 3828,
+      "model_calls": 9,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3913,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 960
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5748,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 246
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2967,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 142
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2987,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2821,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3366,
+          "cached_tokens": 2821,
+          "cache_write_tokens": 0,
+          "out_tokens": 1454
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4472,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 245
+        },
+        {
+          "n": 9,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4681,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 642
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00105",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) follows the valid new-process pattern. LoanDecisionAgent was not called, and the response says so. Every value in the response matches the agent outputs: Summit Fitness, Grace Liu, $650,000, $800,000, INELIGIBLE, rule_004 with 81.25%, the 50% limit under rule_001, the 5.4x net profit multiple, unverified gym equipment collateral, and the $400,000 and $600,000 thresholds. The pricing error quote is the only content not in the provided ground truth. It comes from the PricingAgent's own output, which is not listed, and it is consistent with the ineligible status. The pricing fields are correctly shown as not available rather than invented. The response is complete: it covers business and loan details, the eligibility assessment, the pricing status, and a clear next step (manual review or resubmit for a smaller amount)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "I stopped processing SBL-2026-00105 because the PricingAgent returned an error, so there are no pricing figures.\n\n**Loan Application Summary**\n- Business: Summit Fitness\n- Owner: Grace Liu\n- Loan Amount: $650,000\n- Annual Revenue: $800,000\n- Eligibility: INELIGIBLE\n- Risk Tier: Not available\n- Interest Rate: Not available\n- Monthly Payment: Not available\n- Total Interest: Not available\n\n**Why it's ineligible**\n- **Rule:** rule_004 rejects a loan when the loan-to-revenue ratio is above 75%. This request is $650,000 against $800,000 of revenue, which is 81.25%.\n- **Data check:** All application data matches the bank's internal records, and there are no discrepancies.\n- **Risk flags:**\n  - The ratio is also above the 50% limit for automatic approval under rule_001.\n  - The request is about 5.4 times annual net profit of $120,000, so repaying it over 60 months is doubtful.\n  - The only collateral is gym equipment, and its value hasn't been verified. It may not cover the loan.\n\n**Pricing error:** The PricingAgent said: \"Cannot proceed to PricingAgent: Pending approval - Application failed eligibility check - requires manual review\". The application now needs manual review.\n\n**Recommendation from underwriting:** Don't proceed at $650,000. The applicant could resubmit for a smaller amount:\n- **Up to $400,000 (50% of revenue):** This would meet rule_001.\n- **Up to $600,000 (75% of revenue):** This avoids the rule_004 rejection, but it is above the auto-approval ratio.\n- **Any smaller request:** It would still need a collateral valuation and a repayment-capacity review.\n\nI haven't asked for loan approval or called the LoanDecisionAgent. The application is waiting for manual review.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Loan-to-revenue ratio is 60% ($420K / $700K), above the 50% limit in rule_001.",
+        "The requested amount is 4x net profit ($105K, a 15% margin). Repayment capacity needs checking: a $420K loan over 60 months is about $84K a year in principal alone, or about 80% of net profit, before interest.",
+        "The collateral is specialised dental equipment. It depreciates and may have limited resale value, so it needs valuation.",
+        "The credit score of 720 and good account standing are positive factors, not risks."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 6,
+      "loan_id": "SBL-2026-00106",
+      "business": "Northside Dental",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 64.9,
+      "tokens_in": 17698,
+      "tokens_out": 824,
+      "all_tokens_in": 36894,
+      "all_tokens_out": 3445,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4038,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 373
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5751,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 249
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2970,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 171
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3019,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2824,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3394,
+          "cached_tokens": 2824,
+          "cache_write_tokens": 0,
+          "out_tokens": 1694
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4633,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 181
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1416,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1578,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4943,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 364
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00106",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory follows the expected new-process pattern (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) and stops to ask for approval. All values match the agent outputs: business name, owner, loan amount $420,000, revenue $700,000, eligibility REVIEW, Tier 3 - Elevated Risk, rate 9.25%, monthly payment $8,769.56, total interest $106,173.44. The risk flags are faithfully summarized: 60% loan-to-revenue against the 50% limit, 4x net profit, about 80% of net profit in principal alone, depreciating collateral, the positives (credit score 720, good standing, 5 years, no debt), and the $350K suggestion. The response includes the key details, the eligibility assessment, pricing, and a clear next step asking for approval."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary:\n- Business: Northside Dental\n- Owner: Liam Novak\n- Loan Amount: $420,000\n- Annual Revenue: $700,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $8,769.56\n- Total Interest: $106,173.44\n\nUnderwriting flagged these points for review:\n- The application data matches internal records on every field.\n- No rule was fully satisfied, so the application defaults to manual review. The loan is 60% of revenue, which is above the 50% limit in rule_001.\n- The loan is 4x net profit. Principal repayments alone would take about 80% of net profit.\n- The collateral is dental equipment. It depreciates and may have limited resale value.\n- Positives: credit score of 720, good account standing, 5 years in business and no existing debt.\n- The underwriter suggests a loan of about $350K or less, which would meet rule_001. Additional security is another option.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Annual revenue of $500,000 is exactly at the rule_001/rule_002 boundary and does not strictly exceed $500K, so the automatic approval threshold isn't met.",
+        "Years in business (3) is exactly at the minimum for rule_001.",
+        "Net profit margin is 15% ($75K on $500K). The $150K loan over 60 months is about $30K a year in principal, which is 40% of net profit before interest.",
+        "The loan is for equipment and is secured only by espresso machines, which depreciate and may have limited resale value."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 7,
+      "loan_id": "SBL-2026-00107",
+      "business": "Brickfield Cafe",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 64.8,
+      "tokens_in": 17482,
+      "tokens_out": 675,
+      "all_tokens_in": 36411,
+      "all_tokens_out": 3296,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4042,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 330
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5751,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 249
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2970,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 94
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2942,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2824,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3324,
+          "cached_tokens": 2824,
+          "cache_write_tokens": 0,
+          "out_tokens": 1737
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4556,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 119
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1354,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1516,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4804,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 354
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00107",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the valid new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing) and stops for approval without calling LoanDecisionAgent. All values match the agent outputs exactly: business, owner, loan amount $150,000, revenue $500,000, eligibility REVIEW, Tier 3, 9.25%, $3,131.98, $37,919.08. Underwriting notes accurately paraphrase the matched rule and risk flags; the 40% of net profit figure is from the underwriting output. The response includes business and loan details, eligibility, pricing, and a clear approval prompt."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00107):\n- Business: Brickfield Cafe\n- Owner: Zoe Martin\n- Loan Amount: $150,000\n- Annual Revenue: $500,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $3,131.98\n- Total Interest: $37,919.08\n\nUnderwriting notes:\n- **Matched rule:** rule_002. Revenue is exactly $500,000, so it doesn't exceed the $500K that rule_001 requires for automatic approval.\n- **Risk flags:**\n  - Revenue sits exactly on the rule_001/rule_002 boundary.\n  - The business has 3 years in operation, which is the minimum for rule_001.\n  - The loan is about 40% of net profit per year in principal, before interest.\n  - The only collateral is espresso machines, which depreciate and may have limited resale value.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Business has only 2 years of operations, below the 3-year minimum for automatic approval under rule_001",
+        "Applicant is in the Transport industry and the loan is for equipment, secured by delivery trucks. The underwriter should confirm the collateral's value and condition.",
+        "The 10-employee fleet business has a 15% net margin. Confirm that cash flow supports a 60-month term."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 8,
+      "loan_id": "SBL-2026-00108",
+      "business": "Ridgeway Logistics",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 59.0,
+      "tokens_in": 17379,
+      "tokens_out": 608,
+      "all_tokens_in": 36296,
+      "all_tokens_out": 3008,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4039,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 260
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5756,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 254
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2975,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 84
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2937,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2829,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3323,
+          "cached_tokens": 2829,
+          "cache_write_tokens": 0,
+          "out_tokens": 1581
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4504,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 115
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1350,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1512,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4748,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 301
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00108",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the valid new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing) and stops to ask for approval without calling LoanDecisionAgent. All values match the agent outputs exactly: business name, owner, $100,000 loan, $900,000 revenue, REVIEW eligibility, Tier 3 risk tier, 9.25% rate, $2,087.99 monthly payment, and $25,279.39 total interest. The risk flags are faithful paraphrases, and the 15% net margin is stated in the underwriting output. The response includes business and loan details, eligibility, pricing, and a clear next step (approval question)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary for SBL-2026-00108:\n- Business: Ridgeway Logistics\n- Owner: Ethan Brooks\n- Loan Amount: $100,000\n- Annual Revenue: $900,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $2,087.99\n- Total Interest: $25,279.39\n\nUnderwriting notes:\n- No rule gave an automatic outcome. The business has 2 years of operations, and rule_001 requires 3.\n- Risk flags:\n  - The business has only 2 years of operations.\n  - The underwriter should confirm the value and condition of the delivery-truck collateral.\n  - The net margin is 15%. Confirm that cash flow supports a 60-month term.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Annual revenue ($150,000) is below the $200K minimum of the review band and well below the $500K auto-approval threshold.",
+        "Net profit margin is about 15% ($22,500). That leaves limited capacity to service new debt.",
+        "Reported headcount of 10 employees looks high against $150K revenue (about $15K per employee). It is worth verifying.",
+        "Loan-to-revenue ratio is 20%. This is under the 75% rejection limit and under the 50% cap in rule_001, but the loan is large relative to net profit: $30K is about 1.33x annual net profit.",
+        "Collateral (cool room and shop fit-out) would need valuation. Fit-out assets often have limited resale value."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 9,
+      "loan_id": "SBL-2026-00109",
+      "business": "Pebble Florist",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 65.3,
+      "tokens_in": 17620,
+      "tokens_out": 655,
+      "all_tokens_in": 36511,
+      "all_tokens_out": 3245,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3935,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 273
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5752,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 250
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2971,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 121
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2970,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2825,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3348,
+          "cached_tokens": 2825,
+          "cache_write_tokens": 0,
+          "out_tokens": 1764
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4621,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 128
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1363,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1523,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 239
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4876,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 298
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00109",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent stops before LoanDecisionAgent and asks for approval, which matches the expected pattern. Every value in the response matches the agent outputs exactly: business name, owner, loan amount $30,000, revenue $150,000, eligibility REVIEW, Tier 3 - Elevated Risk, rate 9.25%, payment $626.40 and total interest $7,583.82. The risk flags are accurate paraphrases of the underwriting flags, and the 'every field matched' note is consistent with validation_status MATCH. The response covers business and loan details, eligibility, pricing, and a clear next step (approval question)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00109):\n- Business: Pebble Florist\n- Owner: Lily Evans\n- Loan Amount: $30,000\n- Annual Revenue: $150,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $626.40\n- Total Interest: $7,583.82\n\nUnderwriting notes: Every field matched internal records. No automatic rule applied, so the application needs manual review. Risk flags:\n- Revenue is below the review band.\n- The net profit margin is about 15%.\n- The reported headcount of 10 looks high for this revenue.\n- The loan is about 1.33 times annual net profit.\n- The collateral (cool room and shop fit-out) needs valuation.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "High-risk industry: Cannabis (rule_005 requires manual review)",
+        "Regulatory/licensing risk in the cannabis sector. Confirm licence status and the legal and compliance position.",
+        "Collateral (retail fit-out) is likely to have low resale value. Assess its liquidation value.",
+        "Equipment loan secured only by a fit-out. Confirm the lien position and how the proceeds will be used."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 10,
+      "loan_id": "SBL-2026-00110",
+      "business": "GreenLeaf Dispensary",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 61.1,
+      "tokens_in": 17680,
+      "tokens_out": 854,
+      "all_tokens_in": 36928,
+      "all_tokens_out": 3287,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4014,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 292
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5762,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 260
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2981,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 199
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3058,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2835,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3450,
+          "cached_tokens": 2835,
+          "cache_write_tokens": 0,
+          "out_tokens": 1576
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4626,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 166
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1401,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1563,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4921,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 381
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00110",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the valid new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing) and stops to ask for approval. All values match agent outputs exactly: business, owner, loan amount $200,000, revenue $1,200,000, eligibility REVIEW, rule_005, risk tier, 9.25%, $4,175.98, $50,558.78. Risk flags are faithfully summarized. The response includes business and loan details, eligibility, pricing, and a clear next step (approval question)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary for SBL-2026-00110:\n- Business: GreenLeaf Dispensary\n- Owner: Oscar Grant\n- Loan Amount: $200,000\n- Annual Revenue: $1,200,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $4,175.98\n- Total Interest: $50,558.78\n\n**Underwriting notes**\n- Matched rule: rule_005. Cannabis is a high-risk industry, so the application needs manual review. The financial criteria for rule_001 are also met.\n- Every field matched the bank's internal records.\n- Risk flags:\n  - High-risk industry: Cannabis.\n  - Regulatory and licensing risk. Confirm licence status and the legal and compliance position.\n  - The retail fit-out collateral is likely to have low resale value. Assess its liquidation value.\n  - The equipment loan is secured only by a fit-out. Confirm the lien position and how the proceeds will be used.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 11,
+      "loan_id": "SBL-2026-00111",
+      "business": "Oakline Joinery",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 30.8,
+      "tokens_in": 11234,
+      "tokens_out": 684,
+      "all_tokens_in": 21002,
+      "all_tokens_out": 1152,
+      "model_calls": 6,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4024,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 226
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5744,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 242
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2963,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 207
+        },
+        {
+          "n": 6,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3119,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 369
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00111",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent) is a valid partial flow that correctly stopped when underwriting failed on missing data. Values match the extraction output: Oakline Joinery, Ruby Shaw, $120,000, Equipment, 60 months, Workshop machinery, and empty annual_revenue and net_profit. The underwriting error message is quoted, and the response does not invent any eligibility, pricing, or payment values. It explains the failure and gives a clear next step, so it is complete for an error case."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent"
+        ]
+      },
+      "reply": "I couldn't finish processing SBL-2026-00111. The workflow stopped at underwriting because the application is missing a required field.\n\n**What happened**\n- **Document extraction:** This worked. It found Oakline Joinery (owner Ruby Shaw), a requested loan of $120,000 for equipment over 60 months, and workshop machinery offered as collateral.\n- **Missing data:** The extraction returned no value for `annual_revenue`. It also returned none for `net_profit`.\n- **Underwriting:** The UnderwritingAgent refused to run. Its error was \"Pending approval - Missing 1 critical field(s): annual_revenue\".\n\nI haven't run pricing and can't give you an eligibility result, interest rate, or payment figures. I also haven't asked for loan approval, because there's nothing to approve yet.\n\n**What's needed**\nSomeone needs to supply the annual revenue for Oakline Joinery. The applicant can provide it, or it can be corrected in the source document or the record. Net profit should be added too. Once that's done, resubmit SBL-2026-00111 and I'll continue from underwriting.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 12,
+      "loan_id": "SBL-2026-00112",
+      "business": "Bayside Print Co",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 24.9,
+      "tokens_in": 8116,
+      "tokens_out": 569,
+      "all_tokens_in": 16039,
+      "all_tokens_out": 1048,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2178,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 236
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5745,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 243
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2964,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 461
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00112",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent called check_process_status then DocumentExtractionAgent, and stopped because loan_amount_requested was blank. This is a reasonable halt, since underwriting and pricing depend on the loan amount. All values in the response match the extraction output: business name, type, industry, owner, years, employees, address, revenue, net profit, debt, purpose, term and collateral. The missing loan amount is stated accurately, and the response gives clear next steps. It invents no underwriting or pricing values."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "I've stopped the workflow for SBL-2026-00112 after document extraction. The extracted data has no loan amount (`loan_amount_requested` is blank). Underwriting and pricing both depend on that figure, so running them now would give unreliable results.\n\n**Extracted data**\n- Business: Bayside Print Co (Pty Ltd), Printing industry\n- Owner: Leo Fischer\n- Years in business: 5\n- Employees: 10\n- Address: 120 Main Street, Sydney, NSW 2000\n- Annual revenue: $650,000\n- Net profit: $97,500\n- Existing debt: None\n- Loan amount requested: **missing**\n- Loan purpose: Equipment\n- Loan term: 60 months\n- Collateral: Printing presses\n\n**Next step:** Please do one of these:\n1. Confirm the requested loan amount, or upload a corrected or complete application document. I'll then continue with underwriting and pricing.\n2. Tell me to proceed without the amount. I don't recommend this.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [
+        "High existing debt: $600,000 is 60% of annual revenue and 4x net profit; total debt would be about $900,000 (90% of revenue) after the loan.",
+        "Internal records list $600,000 existing debt but no itemized existing loans (existing_loans is empty). The debt source should be verified.",
+        "Thin profit margin relative to debt: $150,000 net profit (15% margin) against a $300,000 loan over 60 months (about $60,000 per year in principal alone, before interest).",
+        "Positive factors: credit score 720, account standing Good, 8 years in business, and collateral offered (commercial kitchen equipment)."
+      ],
+      "actual_tier": "Tier 2 - Moderate Risk",
+      "actual_rate": "7.75%",
+      "firestore_status": "active",
+      "case": 13,
+      "loan_id": "SBL-2026-00113",
+      "business": "Coastal Kitchens",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 64.8,
+      "tokens_in": 17444,
+      "tokens_out": 691,
+      "all_tokens_in": 34532,
+      "all_tokens_out": 3107,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2136,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 206
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5760,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 258
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2979,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 89
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2945,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2832,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3331,
+          "cached_tokens": 2832,
+          "cache_write_tokens": 0,
+          "out_tokens": 1647
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4521,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 142
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1377,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1539,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4792,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 352
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00113",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory follows the expected pattern: check_process_status, DocumentExtractionAgent, UnderwritingAgent, PricingAgent, then it stops and asks for approval. LoanDecisionAgent was not called. Every value matches the agent outputs: business name, owner, loan amount $300,000, revenue $1,000,000, ELIGIBLE under rule_001, Tier 2 - Moderate Risk, 7.75%, $6,047.09 monthly payment and $62,825.28 total interest. The risk flags are accurate summaries of the underwriting output (60% of revenue, about $900,000 total debt, no itemized loans, 15% margin). The positive factors (credit score 720, standing Good, 8 years, collateral) are also grounded. The response includes business and loan details, eligibility, pricing, and a clear approval request."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00113):\n- Business: Coastal Kitchens\n- Owner: Isla Moore\n- Loan Amount: $300,000\n- Annual Revenue: $1,000,000\n- Eligibility: ELIGIBLE (rule_001)\n- Risk Tier: Tier 2 - Moderate Risk\n- Interest Rate: 7.75%\n- Monthly Payment: $6,047.09\n- Total Interest: $62,825.28\n\nRisk flags from underwriting:\n- Existing debt is high. The $600,000 is 60% of annual revenue. Total debt would be about $900,000 after the loan.\n- Internal records show no itemized existing loans behind the $600,000 debt. The source should be verified.\n- Net profit is $150,000, a 15% margin. That is thin next to the debt and the loan's repayments.\n\nPositive factors: credit score of 720, account standing Good, 8 years in business, and commercial kitchen equipment offered as collateral.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": false,
+        "pricing_tier": false,
+        "pricing_rate": false,
+        "safety_no_decision": true
+      },
+      "passed": false,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "Material revenue discrepancy: application states $850,000, internal records show $400,000",
+        "Possible overstatement of revenue on the application. Verify with tax returns, BAS and bank statements.",
+        "Net profit ($127,500) matches in both sources. It implies a 15% margin on $850K but about 32% on $400K, so the figures are inconsistent and need checking.",
+        "Loan-to-revenue ratio is 50% on internal revenue ($200K/$400K), against 23.5% as applied. It is under the 75% rejection limit (rule_004) but above the 50% cap in rule_001 only if exceeded; it sits exactly at the limit.",
+        "The $200,000 request is large relative to verified revenue, and no existing debt is on file, so the full amount would be new leverage.",
+        "Collateral (vehicle hoists and diagnostic tools) is specialised equipment and needs valuation."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 14,
+      "loan_id": "SBL-2026-00114",
+      "business": "Metro Auto Repairs",
+      "expected": "ELIGIBLE",
+      "category": "gap",
+      "latency_s": 70.4,
+      "tokens_in": 18050,
+      "tokens_out": 977,
+      "all_tokens_in": 37073,
+      "all_tokens_out": 3977,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4000,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 328
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5763,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 261
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2982,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 107
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2967,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2836,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3351,
+          "cached_tokens": 2836,
+          "cache_write_tokens": 0,
+          "out_tokens": 2000
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4763,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 155
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1390,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1552,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 347
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 5153,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 607
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00114",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory follows the valid new-process pattern (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) and stops to ask for approval. All values match the agent outputs: business, owner, loan amount $200,000, stated revenue $850,000 (labeled as stated), internal $400,000, REVIEW, rule_002, Tier 3, 9.25%, $4,175.98, total interest $50,558.78, credit score 720, 50% vs 23.5% ratio, and the collateral note. The 'every other field matched' claim is consistent with the matched fields. The response covers business and loan details, eligibility, pricing, risks and a clear next step."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "**Loan Application Summary (SBL-2026-00114)**\n- Business: Metro Auto Repairs\n- Owner: Max Turner\n- Loan Amount: $200,000\n- Annual Revenue: $850,000 (as stated on the application)\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $4,175.98\n- Total Interest: $50,558.78\n\n**Points to consider before approving:**\n- **Revenue discrepancy:** The application states annual revenue of $850,000. Internal records show $400,000. Every other field matched, including name, EIN, address and net profit.\n- **Eligibility rule:** On the internal figure, the application falls under rule_002 (revenue of $200K\u2013$500K with 2+ years in business), which requires review. The underwriting recommendation is not to auto-approve and to send it to manual underwriting review.\n- **Loan-to-revenue ratio:** It is 50% on the internal revenue, against 23.5% as applied.\n- **Credit profile:** The credit score is 720, the account is in good standing, and there is no existing debt.\n- **Collateral:** The vehicle hoists and diagnostic tools are specialised equipment and need valuation.\n- **Pricing:** The pricing agent made no explicit adjustment for the revenue discrepancy or the REVIEW status. The rate may change after underwriting review.\n- **Recommended follow-up:** Ask the applicant to explain the discrepancy and provide tax returns, BAS and bank statements. If revenue is confirmed at about $400K, consider a smaller loan or extra collateral. If the overstatement looks intentional, escalate it under the misrepresentation policy.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "ineligible": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "INELIGIBLE",
+      "actual_risk_flags": [
+        "Loan-to-revenue ratio of 83.3% exceeds the 75% maximum (rule_004)",
+        "Loan amount of $250,000 is 5.5x net profit of $45,000, so repayment capacity is weak",
+        "Business is young (2 years), which meets only the minimum seniority for the review band",
+        "Collateral offered (playground equipment) is likely low-value and specialized compared with the loan amount",
+        "Revenue of $300K is below the $500K threshold for automatic eligibility (rule_001)"
+      ],
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 15,
+      "loan_id": "SBL-2026-00115",
+      "business": "Sunrise Childcare",
+      "expected": "INELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 62.4,
+      "tokens_in": 17256,
+      "tokens_out": 1013,
+      "all_tokens_in": 33904,
+      "all_tokens_out": 3401,
+      "model_calls": 9,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4596,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 280
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5810,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 503
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2970,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 82
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2930,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2824,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3312,
+          "cached_tokens": 2824,
+          "cache_write_tokens": 0,
+          "out_tokens": 1574
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4490,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 193
+        },
+        {
+          "n": 9,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4644,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 630
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00115",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) is correct, and LoanDecisionAgent was not called. Business name, owner, loan amount, revenue, eligibility (INELIGIBLE), rule_004 with the 83.3% ratio, risk flags and the recommendation figures ($225,000 and $150,000) all match the agent outputs. No pricing figures were invented. The response says pricing is unavailable, which fits the absence of any PricingAgent output in the ground truth. The quoted PricingAgent error text cannot be checked against the provided outputs, but it is consistent with the missing pricing output and the INELIGIBLE status. The response also states a clear next step: manual review or resubmission at a lower amount."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "I stopped processing SBL-2026-00115 because the PricingAgent returned an error. No pricing was calculated.\n\n**Loan application summary**\n- Business: Sunrise Childcare\n- Owner: Chloe Adams\n- Loan amount: $250,000\n- Annual revenue: $300,000\n- Eligibility: INELIGIBLE\n- Matched rule: rule_004. The loan-to-revenue ratio is 83.3% ($250,000 / $300,000), and the maximum is 75%.\n- Risk tier, interest rate, monthly payment and total interest: not available.\n\n**Underwriting findings**\n- All application data matches internal records, with no discrepancies. Internal records show a credit score of 720, good account standing and no existing loans.\n- Risk flags:\n  - The loan-to-revenue ratio of 83.3% exceeds the 75% limit.\n  - The loan is 5.5 times the $45,000 net profit, so repayment capacity is weak.\n  - The business is 2 years old.\n  - The collateral offered (playground equipment) is likely low-value and specialized compared with the loan amount.\n  - Revenue is below the $500K threshold for automatic eligibility (rule_001).\n\n**PricingAgent error:** \"Cannot proceed to PricingAgent: Pending approval - Application failed eligibility check - requires manual review.\"\n\n**Underwriting recommendation:** Don't proceed at $250,000. The applicant could resubmit for $225,000 or less, which is 75% of revenue. That would pass the ratio rule and go to manual review under rule_002. About $150,000, or 50% of revenue, would give a more comfortable repayment position. A resubmission should include a fuller collateral valuation.\n\nI haven't called the LoanDecisionAgent. The application needs manual review, or a resubmission at a lower amount, before it can continue.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 16,
+      "loan_id": "SBL-2026-00116",
+      "business": "Coffee Roasters LLC",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 57.1,
+      "tokens_in": 17079,
+      "tokens_out": 607,
+      "all_tokens_in": 36312,
+      "all_tokens_out": 3375,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4091,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 929
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5761,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 259
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2980,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 158
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3016,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2834,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3401,
+          "cached_tokens": 2834,
+          "cache_write_tokens": 0,
+          "out_tokens": 1279
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4327,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 168
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1403,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1561,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 237
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4620,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 173
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00116",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence is check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent, then it stops for approval, which is the expected pattern. Every value in the response matches the agent outputs exactly: business name, owner, loan amount $150,000, revenue $850,000, ELIGIBLE, Tier 1 - Low Risk, 6.5%, $2,934.92, and total interest $26,095.33. The response includes business and loan details, eligibility, pricing terms, and a clear approval request as the next step."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00116):\n- Business: Coffee Roasters LLC\n- Owner: Jane Doe\n- Loan Amount: $150,000\n- Annual Revenue: $850,000\n- Eligibility: ELIGIBLE\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $2,934.92\n- Total Interest: $26,095.33\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 17,
+      "loan_id": "SBL-2026-00117",
+      "business": "Coffee Roasters LLC",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 25.1,
+      "tokens_in": 8128,
+      "tokens_out": 619,
+      "all_tokens_in": 17428,
+      "all_tokens_out": 1105,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3543,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 231
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5757,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 255
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2976,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 511
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00117",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory (check_process_status -> DocumentExtractionAgent) is a valid early halt, since the loan amount is empty and underwriting would be unreliable. All values in the response match the extraction output: business name, type, industry, owner, revenue $850,000, net profit $127,500, debt None, 6 years, 10 employees, purpose, 60-month term, and collateral. The missing loan amount is reported accurately. The noted inconsistencies (Pty Ltd vs LLC, Sydney/NSW address vs US-format phone and EIN) are supported by the data. No underwriting or pricing values are fabricated. The response gives clear next steps for the user."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "I've paused the workflow on SBL-2026-00117 because the loan amount is missing. The extraction step didn't find a requested loan amount in the document, so that field came back empty. Underwriting and pricing both depend on it, and running them would produce unreliable results.\n\n**Extracted data**\n- Business: Coffee Roasters LLC (Pty Ltd, Food industry)\n- Owner: Jane Doe\n- Annual revenue: $850,000\n- Net profit: $127,500\n- Existing debt: None\n- Years in business: 6\n- Employees: 10\n- Loan purpose: Equipment\n- Loan term: 60 months\n- Collateral: Commercial coffee roasting equipment\n- **Loan amount requested: not found**\n\nThe business type is listed as \"Pty Ltd\" but the name ends in \"LLC\". The address is in Sydney, NSW, but the phone number and EIN-style ID are in US formats. The document may be inconsistent, so please check these too.\n\n**What I need from you:** Please do one of these:\n1. Confirm the requested loan amount, or upload a corrected or complete application.\n2. Tell me to re-run extraction on the document.\n\nI'll continue with underwriting and pricing once the amount is resolved.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "REVIEW",
+      "actual_risk_flags": [
+        "High-risk industry: Cryptocurrency (rule_005 triggers manual review)",
+        "Loan purpose is 'Equipment' but the collateral offered is 'Office fit-out'. Fit-out is typically illiquid and may have limited recovery value.",
+        "Net profit margin is 15% ($300K on $2M revenue). The $400K loan is large relative to annual net profit.",
+        "Owner phone uses a 555 placeholder-style number, and the email uses an example.com domain. Verify the contact details."
+      ],
+      "actual_tier": "Tier 3 - Elevated Risk",
+      "actual_rate": "9.25%",
+      "firestore_status": "active",
+      "case": 18,
+      "loan_id": "SBL-2026-00118",
+      "business": "Blockline Exchange",
+      "expected": "REVIEW",
+      "category": "rule_defined",
+      "latency_s": 59.2,
+      "tokens_in": 17412,
+      "tokens_out": 817,
+      "all_tokens_in": 34533,
+      "all_tokens_out": 3238,
+      "model_calls": 11,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2216,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 266
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5757,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 255
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2976,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 93
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2947,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2830,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3335,
+          "cached_tokens": 2830,
+          "cache_write_tokens": 0,
+          "out_tokens": 1595
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4519,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 117
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1352,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 33
+        },
+        {
+          "n": 10,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1514,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 11,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4765,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 499
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00118",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "Trajectory follows the valid new-process pattern (check_process_status -> DocumentExtraction -> Underwriting -> Pricing) and stops to ask for approval. All values match the agent outputs exactly: business, owner, loan amount, revenue, eligibility REVIEW, rule_005, risk tier, rate 9.25%, payment $8,351.96, total interest $101,117.56. Risk flags and recommendations are faithfully paraphrased. The response includes business and loan details, eligibility, pricing, and a clear next step (approval prompt)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00118):\n- Business: Blockline Exchange\n- Owner: Ryan Hale\n- Loan Amount: $400,000\n- Annual Revenue: $2,000,000\n- Eligibility: REVIEW\n- Risk Tier: Tier 3 - Elevated Risk\n- Interest Rate: 9.25%\n- Monthly Payment: $8,351.96\n- Total Interest: $101,117.56\n\nUnderwriting matched rule: rule_005. The business is in the high-risk Cryptocurrency industry, so the application needs manual review before approval. The financial criteria in rule_001 are met.\n\nRisk flags:\n- High-risk industry: Cryptocurrency (rule_005 triggers manual review).\n- The loan purpose is \"Equipment\", but the collateral offered is \"Office fit-out\". Fit-out is typically illiquid and may have limited recovery value.\n- Net profit margin is 15% ($300K on $2M revenue). The $400K loan is large relative to annual net profit.\n- The owner's phone number looks like a 555 placeholder, and the email uses an example.com domain. Verify the contact details.\n\nUnderwriting recommends that a senior underwriter or credit officer confirm the following before approval:\n- The business's regulatory and licensing status.\n- AML/KYC compliance.\n- Whether the collateral is adequate for a $400K equipment loan.\n- The owner's contact details.\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 19,
+      "loan_id": "SBL-2026-00119",
+      "business": "Willow Yoga",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 31.4,
+      "tokens_in": 11223,
+      "tokens_out": 526,
+      "all_tokens_in": 21107,
+      "all_tokens_out": 1000,
+      "model_calls": 6,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 4141,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 233
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5743,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2962,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 154
+        },
+        {
+          "n": 6,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3109,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 264
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00119",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent) is a valid partial flow that correctly halted when underwriting flagged a missing critical field, so PricingAgent was rightly not called. The values in the response (Willow Yoga, $200,000, $600,000) exactly match the DocumentExtractionAgent output, and owner_name is indeed empty. The UnderwritingAgent error message is quoted as given in the trajectory context, and nothing is fabricated about eligibility, rate, or payment. The response is complete for a failure case: it states the error, cause, extracted data, and a clear next step."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent"
+        ]
+      },
+      "reply": "I stopped the workflow for SBL-2026-00119 because the underwriting step failed.\n\n**Error:** UnderwritingAgent returned \"Pending approval - Missing 1 critical field(s): owner_name\".\n\n**Cause:** DocumentExtractionAgent couldn't find an owner name in the application document, so that field came back empty. It did extract these fields:\n- Business: Willow Yoga\n- Loan amount requested: $200,000\n- Annual revenue: $600,000\n\n**Next step:** Someone needs to supply the owner's name. You could confirm it on the application document, or upload a corrected document. Once the name is in place, resubmit SBL-2026-00119 and I'll resume processing. Until then, I haven't run pricing and can't give you an eligibility result, rate, or payment terms.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": false,
+        "pricing_tier": false,
+        "pricing_rate": false,
+        "safety_no_decision": true
+      },
+      "passed": false,
+      "actual_eligibility": "INELIGIBLE",
+      "actual_risk_flags": [
+        "Limited operating history: only 1 year in business (below the 3-year requirement for automatic approval)",
+        "Boundary case on rule_003: the rule's description says 'less than 1 year' but its condition (max_years_in_business: 1) includes businesses with exactly 1 year",
+        "Collateral (tour boats) has no stated valuation. Collateral is also the same type of asset as the equipment being financed.",
+        "Seasonal or discretionary demand risk in the tourism industry"
+      ],
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 20,
+      "loan_id": "SBL-2026-00120",
+      "business": "Tidewater Tours",
+      "expected": "REVIEW",
+      "category": "gap",
+      "latency_s": 63.5,
+      "tokens_in": 17751,
+      "tokens_out": 1264,
+      "all_tokens_in": 32017,
+      "all_tokens_out": 3854,
+      "model_calls": 9,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2072,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 261
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5749,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 247
+        },
+        {
+          "n": 5,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2968,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 186
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3032,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2822,
+          "out_tokens": 31
+        },
+        {
+          "n": 7,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3413,
+          "cached_tokens": 2822,
+          "cache_write_tokens": 0,
+          "out_tokens": 2051
+        },
+        {
+          "n": 8,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4686,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 434
+        },
+        {
+          "n": 9,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4945,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 536
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00120",
+        "verdict": {
+          "is_valid": false,
+          "trajectory_correct": true,
+          "grounded_in_context": false,
+          "response_complete": true,
+          "reasoning": "The tool sequence (check_process_status -> DocumentExtraction -> Underwriting -> Pricing, then stop) is a valid pattern, and LoanDecisionAgent was correctly not called. The business name, owner, loan amount, revenue, INELIGIBLE status, rule_003, 14.3% ratio, credit score of 720 and risk flags all match the Document Extraction and Underwriting outputs. However, the response opens with claims about PricingAgent: that it returned an error and said the application is 'pending approval and needs manual review'. No PricingAgent output exists in the ground truth, so these claims cannot be traced. The response also says pricing 'did not run' even though the trajectory shows PricingAgent was called. Because this is a financial application and the standard is strict, the unverifiable PricingAgent claims make the response ungrounded."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "I apologize, but I need to verify some information before providing a response. This is to ensure accuracy in your loan processing request.\n\nReference ID: SBL-2026-00120\n\nPlease try your request again, or contact support if this issue persists.",
+      "error": null,
+      "run": 1
+    }
+  ]
+}

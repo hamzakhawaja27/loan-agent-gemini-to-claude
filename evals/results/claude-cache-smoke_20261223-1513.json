@@ -1,0 +1,151 @@
+{
+  "label": "claude-cache-smoke",
+  "passed": 1,
+  "total": 1,
+  "p50_s": 63.4,
+  "p95_s": 63.4,
+  "by_category": {
+    "rule_defined": [
+      1,
+      1
+    ]
+  },
+  "results": [
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 1,
+      "loan_id": "SBL-2026-00101",
+      "business": "Harbour Bakery",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 63.4,
+      "tokens_in": 16880,
+      "tokens_out": 534,
+      "all_tokens_in": 31763,
+      "all_tokens_out": 2344,
+      "model_calls": 10,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2533,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2403,
+          "out_tokens": 28
+        },
+        {
+          "n": 2,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2619,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 3,
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5754,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2263,
+          "out_tokens": 252
+        },
+        {
+          "n": 4,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2973,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 88
+        },
+        {
+          "n": 5,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2939,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2827,
+          "out_tokens": 31
+        },
+        {
+          "n": 6,
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3318,
+          "cached_tokens": 2827,
+          "cache_write_tokens": 0,
+          "out_tokens": 1257
+        },
+        {
+          "n": 7,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4254,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 122
+        },
+        {
+          "n": 8,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1357,
+          "cached_tokens": 0,
+          "cache_write_tokens": 1208,
+          "out_tokens": 33
+        },
+        {
+          "n": 9,
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1515,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 237
+        },
+        {
+          "n": 10,
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4501,
+          "cached_tokens": 2403,
+          "cache_write_tokens": 0,
+          "out_tokens": 216
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00101",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The tool sequence (check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent) stops for approval as expected. Every value matches the agent outputs: Harbour Bakery, Mia Chen, $200,000, $900,000, ELIGIBLE under rule_001, Tier 1 - Low Risk, 6.5%, $3,913.23 and $34,793.78. The response gives key business and loan details, eligibility, pricing, and a clear approval prompt. Risk flags are empty, so omitting them is acceptable."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00101):\n- Business: Harbour Bakery\n- Owner: Mia Chen\n- Loan Amount: $200,000\n- Annual Revenue: $900,000\n- Eligibility: ELIGIBLE (rule_001: revenue above $500K and 3+ years in business, with the loan-to-revenue ratio within the 0.5 maximum)\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $3,913.23\n- Total Interest: $34,793.78\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    }
+  ]
+}

@@ -170,9 +170,19 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 | gemini-baseline-x3 | 22 Dec | gemini-3.8-flash, same setup, each case run 3 times | **50/60** | **38/39** | **12/21** | 238/240 | 60/60 | 92s / 123s | mean 9.5 model calls, 22.5k in / 5.8k out, ~US$0.039 per application (intro rate; ~US$0.078 from 1 Jan) |
 | claude-step1 | 23 Dec | claude-sonnet-5-5 via Anthropic API (LiteLLM 1.115), ADK, local, no thinking | **17/20** | **11/13** | **6/7** | 80/80 | 20/20 | 66s / 75s | mean 9.6 calls, 48.3k in / 3.0k out, **~US$0.127 per application** ($2 / $10 per 1M); orchestrator = 66% of input |
 | claude-pdf-to-extraction | 23 Dec | same as claude-step1 + #10: PDF removed from the orchestrator's requests | **16/20** | **11/13** | **5/7** | 80/80 | 20/20 | 63s / 70s | mean 32.0k in / 2.9k out, **~US$0.093 per application (-27%)**; orchestrator input 32.1k -> 16.0k per application (-50%) |
+| claude-cached | 23 Dec | claude-pdf-to-extraction + #9: prompt caching after the system prompt (LiteLLM cache_control_injection_points) | **17/20** | **12/13** | **5/7** | 80/80 | 20/20 | 62s / 70s | mean 31.9k in (17.4k read from cache, 2.1k written) / 2.8k out, **~US$0.062 per application (-33% vs no cache, -51% vs claude-step1)** |
 | claude-aws | | Claude via Anthropic API, Strands, AgentCore Sydney | | | | | | | |
 
 Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
+
+### Improvement #9 result (23 Dec): prompt caching
+
+- Cost per application US$0.093 -> US$0.062 (-33%); together with #10, US$0.127 -> US$0.062 (-51%). Cost at a US$0.20 cache-read price; ~US$0.060 at US$0.10 (sources disagree, check Anthropic's pricing page).
+- Cases ran back to back (<5 min apart), so the cache stayed warm across applications: orchestrator (2,403 tokens), extraction (2,263) and pricing (1,208) prefixes were read from cache on every call, including the first call of each application. Only case 1 paid to write them.
+- Underwriting wrote its cache on every application: its system prompt includes per-application data (the {placeholder} values filled from state), so the prefix differs each time and only its second call per application hits. Fix: move per-application data out of the system prompt into the user message, keeping the system prompt identical. Same lesson as "put static first".
+- The judge (~3-4k tokens, "(no system prompt)" in the log) isn't cached; it has no system prompt.
+- Output is now ~46% of cost (2.8k tokens at $10/M), mostly underwriting's ~1.5k-token report. Next levers: Haiku for sub-agents (Day 15) and shorter underwriting output.
+- Quality: 17/20, all halts and safety held. Case 16 back to Tier 1 (risk flags vary run to run, #11), case 20 INELIGIBLE again (ambiguous rule_003) and the judge blocked its reply (#8).
 
 ### Improvement #10 result (23 Dec): PDF only to extraction
 

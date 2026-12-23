@@ -91,6 +91,7 @@ class _LiteLLMTokenCounter(CustomLogger):
         if cache_read is None:
             details = getattr(usage, "prompt_tokens_details", None)
             cache_read = getattr(details, "cached_tokens", None) if details else None
+        cache_write = getattr(usage, "cache_creation_input_tokens", None) or 0
         prompt = usage.prompt_tokens or 0
         out = usage.completion_tokens or 0
         TOKENS["in"] += prompt
@@ -105,6 +106,7 @@ class _LiteLLMTokenCounter(CustomLogger):
             "caller": " ".join((system or "(no system prompt)").split())[:60],
             "prompt_tokens": prompt,
             "cached_tokens": cache_read,
+            "cache_write_tokens": cache_write,
             "out_tokens": out,
         })
 
