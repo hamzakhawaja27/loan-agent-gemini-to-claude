@@ -168,10 +168,19 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 |---|---|---|---|---|---|---|---|---|---|
 | gemini-baseline | 21 Dec | gemini-3.8-flash via Gemini API, ADK, local | **17/20** | **13/13** | **4/7** | 80/80 | 20/20 | 95s / 120s | 100s / 48s |
 | gemini-baseline-x3 | 22 Dec | gemini-3.8-flash, same setup, each case run 3 times | **50/60** | **38/39** | **12/21** | 238/240 | 60/60 | 92s / 123s | mean 9.5 model calls, 22.5k in / 5.8k out, ~US$0.039 per application (intro rate; ~US$0.078 from 1 Jan) |
-| claude-step1 | | Claude via Anthropic API (LiteLLM), ADK, local | | | | | | | |
+| claude-step1 | 23 Dec | claude-sonnet-5-5 via Anthropic API (LiteLLM 1.115), ADK, local, no thinking | **17/20** | **11/13** | **6/7** | 80/80 | 20/20 | 66s / 75s | mean 9.6 calls, 48.3k in / 3.0k out, **~US$0.127 per application** ($2 / $10 per 1M); orchestrator = 66% of input |
 | claude-aws | | Claude via Anthropic API, Strands, AgentCore Sydney | | | | | | | |
 
 Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
+
+### Claude step 1 findings (23 Dec)
+
+- Same score as Gemini (17/20), different misses. Claude got both of Gemini's real gap errors right: case 7 (exactly $500k, REVIEW) and case 20 (exactly 1 year, REVIEW, and it called out the rule_003 wording conflict). Case 14 REVIEW, same as Gemini.
+- Both new failures (cases 2 and 16) are the same cause: ELIGIBLE but Tier 2 instead of Tier 1, because Claude raised more risk flags (loan 3.1x net profit, ratio close to 50%; for case 16, synthetic-data quirks like "LLC" with "Pty Ltd" and a 555 phone number). Nothing defines a risk flag, so Tier 1 vs 2 is the model's judgement. Not a Claude error; it's the gap logged on 15 Dec. New improvement #11.
+- The LLM judge blocked 2 replies (cases 11 and 15) that were correct: the orchestrator quoted tool error messages the judge can't see, so the judge called them ungrounded and the user got a generic "I need to verify" message. Gemini's judge approved everything. More evidence for #8 (replace the judge with code checks).
+- First failure was the translation layer, not Claude: LiteLLM 1.85.7 sent structured output as a forced tool call (tool_choice: tool), which Sonnet 5.5 rejects. Fixed by upgrading to LiteLLM 1.115 (native structured output); had to drop google-adk[eval] from dev dependencies because it pinned an older LiteLLM.
+- Cost ~US$0.127 per application vs Gemini ~US$0.039 (US$0.078 from 1 Jan). 66% of Claude's input is the orchestrator, which resends the PDF on every call (~6-8k tokens per call). Faster: p95 75s vs 120s.
+- Harness note: LiteLLM logs token usage asynchronously, so each case's judge call shows up at the start of the next case. Totals across the run are right; per-case figures are shifted by one judge call. Fix before comparing single cases.
 
 ### Gemini consistency (22 Dec, 3 runs per case)
 
@@ -211,6 +220,7 @@ Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thi
 | 8 | The LLM judge is a consistency checker (do the reply's values match the agents' outputs, was the tool order right) running on another LLM call; it approved all 20 baseline replies, including 3 wrong decisions | It does no real judgement, adds a model call per turn (cost, latency), and as an LLM it can itself hallucinate or vary between runs | Replace it with code: compare the figures and fields in the reply with the agents' outputs, and check the tool order. Deterministic, cheaper, faster. Keep an LLM only for anything genuinely subjective |
 | 9 | No prompt caching: the orchestrator makes ~5 calls per application, and each resends the system prompt, tool definitions and the PDF (~62% of input tokens are the orchestrator's, case 1) | Paying full input price for the same prefix 5 times per application; slower first token | Prompt caching on the Anthropic API: static parts first (system prompt, tools, then the PDF), `cache_control` breakpoint after them, 5-minute TTL (calls happen within ~2 min; each hit resets the timer). Expected ~67% off the repeated part (1.25x write once, 0.1x reads); measure total saving per application by running the 20 cases with and without caching, using cache_creation / cache_read tokens from the API response |
 | 10 | The PDF arrives in the user message to the orchestrator, so it sits in the orchestrator's conversation and is resent on all ~5 of its calls, though only extraction reads it | Paying for the PDF ~5 times per application (several thousand tokens per page on Claude); injected text in the PDF reaches the agent that controls the workflow | PDF stored in S3; the orchestrator gets only the loan ID; the extraction tool loads the PDF from S3 and attaches it to its own Claude call, once. Removes the PDF from the orchestrator entirely (better than caching it) and keeps injection away from the orchestrator |
+| 11 | Nothing defines a risk flag; the model writes free-text flags, and any flag moves an ELIGIBLE loan from Tier 1 (6.5%) to Tier 2 (7.75%) | Two models gave the same eligible loans different rates (cases 2 and 16): the price depends on how cautious the model is | Define risk flags as rules in code (e.g. loan over 50% of revenue, debt over 50% of revenue, critical-field mismatch) and set the tier from those; the model's notes stay as information for the human and don't change the price |
 
 ## Defence check 1 (15 Dec): about 7/10
 
