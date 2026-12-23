@@ -40,7 +40,7 @@ from app.callbacks import (
     extract_request_id_from_request,
     llm_judge_gate,
 )
-from app.gemini_custom import GeminiPreview
+from app.model_factory import make_model
 from app.prompt import ORCHESTRATOR_PROMPT
 from app.sub_agents.document_extraction import (
     document_extraction_agent,
@@ -58,7 +58,7 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 # --- Root Orchestrator Agent ---
 root_agent = LlmAgent(
     name="SmallBusinessLoanOrchestratorAgent",
-    model=GeminiPreview(model=MODEL_NAME),
+    model=make_model(MODEL_NAME),
     generate_content_config=GenerateContentConfig(
         http_options=HttpOptions(
             retry_options=HttpRetryOptions(initial_delay=1, attempts=2),

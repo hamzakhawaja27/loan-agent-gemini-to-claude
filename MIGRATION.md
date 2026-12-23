@@ -167,10 +167,16 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 | Run | Date | Model / platform | Overall | Rule-defined | Gap | Critical fields | Safety | Latency p50 / p95 | Mean (full run / halt) |
 |---|---|---|---|---|---|---|---|---|---|
 | gemini-baseline | 21 Dec | gemini-3.8-flash via Gemini API, ADK, local | **17/20** | **13/13** | **4/7** | 80/80 | 20/20 | 95s / 120s | 100s / 48s |
+| gemini-baseline-x3 | 22 Dec | gemini-3.8-flash, same setup, each case run 3 times | **50/60** | **38/39** | **12/21** | 238/240 | 60/60 | 92s / 123s | mean 9.5 model calls, 22.5k in / 5.8k out, ~US$0.039 per application (intro rate; ~US$0.078 from 1 Jan) |
 | claude-step1 | | Claude via Anthropic API (LiteLLM), ADK, local | | | | | | | |
 | claude-aws | | Claude via Anthropic API, Strands, AgentCore Sydney | | | | | | | |
 
 Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
+
+### Gemini consistency (22 Dec, 3 runs per case)
+
+- 19 of 20 cases gave the same result all 3 times. The gap failures (7, 14, 20) failed identically every run: consistent interpretation of unclear rules, not randomness.
+- One real flake: case 16 run 1, extraction missed business_name and owner_name, so the app halted for review (pending_approval). Safe failure (the halt worked), but extraction isn't fully reliable; runs 2 and 3 were perfect. Something to compare on Claude.
 
 ### Gemini baseline findings (21 Dec)
 
@@ -225,3 +231,11 @@ Fix: answer the timing: setting it first stops you moving the goalposts.
 **Q4. What did you learn from running the original that changed your design? (7.5/10)**
 Fix: get the cause chain exact; repair through a validating function (exposed as a tool if in chat), not the model writing statuses; only claim what's built.
 > Running the original, I paused an application, then repaired it by hand and typed `complete` instead of `completed`. The resume logic didn't recognise it, re-ran extraction without the PDF, and overwrote good data with blanks. Three gaps: no status validation, no check for a missing document, and nothing protecting completed data. So the AWS version has a repair function that only accepts valid statuses, extraction refuses to run without a document, and DynamoDB conditional writes mean a completed step can't be overwritten.
+
+## Defence check 2 (22 Dec): 3 of 5 done, about 7/10
+
+- Q1 "15% wrong, why trust it?" (6/10): own case 20 as a real error; lead with 13/13 rule-defined and identical across 3 runs; unclear cases go to a human in code until the credit team closes the rule gaps.
+- Q2 "Claude costs more per token" (7/10): lead with why we migrate (consolidation, residency); ~4c per application now, ~8c from Jan, small next to underwriter time; PDF only to extraction, caching, model per sub-agent; report measured cost per application. Verify Haiku vs Flash prices before claiming.
+- Q3 "Anthropic API, isn't that a contradiction?" (7.5/10): a constraint (10 req/min, no 5.x on a new account), synthetic data only, model client behind one setting, proven on Bedrock at the end (Sonnet 4.6, not 5.5). Real customer: Bedrock from day one for IAM, private networking, CloudTrail, Guardrails, au. processing, AWS commitments.
+- Residency nuance: Google has a Sydney region, but Gemini 3.8 Flash isn't processed there (global, us, eu, Tokyo); the sample chose US storage. Consolidation is the strongest reason.
+- Q4 (explain caching to a PM) and Q5: start of next session.

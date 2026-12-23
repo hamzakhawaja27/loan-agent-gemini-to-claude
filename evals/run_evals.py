@@ -76,6 +76,47 @@ async def _counting_generate(self, *args, **kwargs):
 
 _genai_models.AsyncModels.generate_content = _counting_generate
 
+
+# Claude calls go through LiteLLM, not the genai SDK, so count them with a LiteLLM callback.
+import litellm  # noqa: E402
+from litellm.integrations.custom_logger import CustomLogger  # noqa: E402
+
+
+class _LiteLLMTokenCounter(CustomLogger):
+    def _record(self, kwargs, response):
+        usage = getattr(response, "usage", None)
+        if usage is None:
+            return
+        cache_read = getattr(usage, "cache_read_input_tokens", None)
+        if cache_read is None:
+            details = getattr(usage, "prompt_tokens_details", None)
+            cache_read = getattr(details, "cached_tokens", None) if details else None
+        prompt = usage.prompt_tokens or 0
+        out = usage.completion_tokens or 0
+        TOKENS["in"] += prompt
+        TOKENS["out"] += out
+        TOKENS["calls"] += 1
+        messages = kwargs.get("messages") or []
+        system = next((m.get("content") for m in messages if m.get("role") == "system"), "")
+        if not isinstance(system, str):
+            system = " ".join(b.get("text", "") for b in system if isinstance(b, dict))
+        TOKENS["per_call"].append({
+            "n": TOKENS["calls"],
+            "caller": " ".join((system or "(no system prompt)").split())[:60],
+            "prompt_tokens": prompt,
+            "cached_tokens": cache_read,
+            "out_tokens": out,
+        })
+
+    def log_success_event(self, kwargs, response_obj, start_time, end_time):
+        self._record(kwargs, response_obj)
+
+    async def async_log_success_event(self, kwargs, response_obj, start_time, end_time):
+        self._record(kwargs, response_obj)
+
+
+litellm.callbacks = [_LiteLLMTokenCounter()]
+
 APP_NAME = "app"
 USER_ID = "eval"
 EVALS = ROOT / "evals"

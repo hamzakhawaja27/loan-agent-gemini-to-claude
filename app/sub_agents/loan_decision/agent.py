@@ -23,7 +23,7 @@ from google.genai.types import (
     HttpRetryOptions,
 )
 
-from app.gemini_custom import GeminiPreview
+from app.model_factory import make_model
 from app.shared_libraries.firestore_utils.state_callbacks import (
     after_agent_callback_with_state_logging,
     before_agent_callback_with_state_check,
@@ -42,7 +42,7 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 
 loan_decision_agent = LlmAgent(
     name="LoanDecisionAgent",
-    model=GeminiPreview(model=MODEL_NAME),
+    model=make_model(MODEL_NAME),
     generate_content_config=GenerateContentConfig(
         http_options=HttpOptions(
             retry_options=HttpRetryOptions(initial_delay=1, attempts=2),

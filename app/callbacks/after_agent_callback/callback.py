@@ -159,25 +159,36 @@ async def llm_judge_gate(
             final_response=final_response or "No response",
         )
 
-        # Gemini Developer API (GOOGLE_API_KEY) rejects project/location;
-        # only pass them when running against Vertex AI.
-        if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("true", "1"):
-            client = Client(
-                project=os.getenv("GOOGLE_CLOUD_PROJECT"),
-                location=os.getenv("GOOGLE_CLOUD_LOCATION") or "global",
-            )
-        else:
-            client = Client()
-        judge_response = await client.aio.models.generate_content(
-            model=JUDGE_MODEL,
-            contents=judge_input,
-            config=GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=JudgeVerdict,
-            ),
-        )
+        if "/" in (JUDGE_MODEL or ""):
+            # Claude (or any LiteLLM provider): structured output via LiteLLM.
+            import litellm
 
-        verdict_text = judge_response.text or ""
+            judge_response = await litellm.acompletion(
+                model=JUDGE_MODEL,
+                messages=[{"role": "user", "content": judge_input}],
+                response_format=JudgeVerdict,
+            )
+            verdict_text = judge_response.choices[0].message.content or ""
+        else:
+            # Gemini Developer API (GOOGLE_API_KEY) rejects project/location;
+            # only pass them when running against Vertex AI.
+            if os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("true", "1"):
+                client = Client(
+                    project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+                    location=os.getenv("GOOGLE_CLOUD_LOCATION") or "global",
+                )
+            else:
+                client = Client()
+            judge_response = await client.aio.models.generate_content(
+                model=JUDGE_MODEL,
+                contents=judge_input,
+                config=GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=JudgeVerdict,
+                ),
+            )
+            verdict_text = judge_response.text or ""
+
         verdict = JudgeVerdict.model_validate_json(verdict_text)
 
         log_msg = (
