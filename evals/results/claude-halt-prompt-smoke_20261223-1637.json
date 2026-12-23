@@ -1,0 +1,541 @@
+{
+  "label": "claude-halt-prompt-smoke",
+  "passed": 5,
+  "total": 5,
+  "p50_s": 25.5,
+  "p95_s": 64.2,
+  "by_category": {
+    "rule_defined": [
+      5,
+      5
+    ]
+  },
+  "results": [
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "eligibility": true,
+        "pricing_tier": true,
+        "pricing_rate": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": "ELIGIBLE",
+      "actual_risk_flags": [],
+      "actual_tier": "Tier 1 - Low Risk",
+      "actual_rate": "6.5%",
+      "firestore_status": "active",
+      "case": 1,
+      "loan_id": "SBL-2026-00101",
+      "business": "Harbour Bakery",
+      "expected": "ELIGIBLE",
+      "category": "rule_defined",
+      "latency_s": 64.2,
+      "tokens_in": 17977,
+      "tokens_out": 507,
+      "all_tokens_in": 32770,
+      "all_tokens_out": 2339,
+      "model_calls": 10,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2748,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2618,
+          "out_tokens": 28
+        },
+        {
+          "n": 2,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2834,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 3,
+          "model": "claude-haiku-5-5",
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5754,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 252
+        },
+        {
+          "n": 4,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3188,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 96
+        },
+        {
+          "n": 5,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 2930,
+          "cached_tokens": 0,
+          "cache_write_tokens": 2827,
+          "out_tokens": 31
+        },
+        {
+          "n": 6,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are an underwriting specialist for small business loan p",
+          "prompt_tokens": 3309,
+          "cached_tokens": 2827,
+          "cache_write_tokens": 0,
+          "out_tokens": 1279
+        },
+        {
+          "n": 7,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4498,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 86
+        },
+        {
+          "n": 8,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1321,
+          "cached_tokens": 0,
+          "cache_write_tokens": 1208,
+          "out_tokens": 33
+        },
+        {
+          "n": 9,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are a Pricing Agent responsible for calculating loan ter",
+          "prompt_tokens": 1479,
+          "cached_tokens": 1208,
+          "cache_write_tokens": 0,
+          "out_tokens": 237
+        },
+        {
+          "n": 10,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 4709,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 217
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent",
+        "UnderwritingAgent",
+        "PricingAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00101",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The trajectory follows the expected pattern for a new process: check_process_status -> DocumentExtractionAgent -> UnderwritingAgent -> PricingAgent, then stops to ask for approval. Every value in the response matches the agent outputs: business name Harbour Bakery, owner Mia Chen, loan amount $200,000, revenue $900,000, ELIGIBLE under rule_001, no risk flags, Tier 1 - Low Risk, rate 6.5%, monthly payment $3,913.23, total interest $34,793.78. The rule description is a faithful paraphrase of the underwriting output. The response includes business and loan details, eligibility, pricing, and a clear next step (approval question)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent",
+          "UnderwritingAgent",
+          "PricingAgent"
+        ]
+      },
+      "reply": "Loan Application Summary (SBL-2026-00101):\n- Business: Harbour Bakery\n- Owner: Mia Chen\n- Loan Amount: $200,000\n- Annual Revenue: $900,000\n- Eligibility: ELIGIBLE (matched rule: rule_001, which approves when annual revenue is over $500K and the business has 3+ years of history)\n- Risk Flags: None\n- Risk Tier: Tier 1 - Low Risk\n- Interest Rate: 6.5%\n- Monthly Payment: $3,913.23\n- Total Interest: $34,793.78\n\nDo you approve this loan? (yes/no)",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 11,
+      "loan_id": "SBL-2026-00111",
+      "business": "Oakline Joinery",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 25.6,
+      "tokens_in": 8760,
+      "tokens_out": 389,
+      "all_tokens_in": 18109,
+      "all_tokens_out": 914,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "model": "claude-sonnet-5-5",
+          "caller": "(no system prompt)",
+          "prompt_tokens": 3605,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 283
+        },
+        {
+          "n": 2,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2748,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2834,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "model": "claude-haiku-5-5",
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5744,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 242
+        },
+        {
+          "n": 5,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3178,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 281
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00111",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent called check_process_status and then DocumentExtractionAgent, and stopped because the required annual_revenue field was empty. Stopping here is a reasonable halt, not an out-of-order or premature call. Every value in the response matches the extraction output: business name, owner, loan amount $120,000, business type, industry, 7 years, 10 employees, existing debt None, purpose, 60-month term, and collateral. The response correctly reports annual_revenue and net_profit as missing. It states that underwriting and pricing were not started and gives a clear next step. It omits some extracted fields such as EIN and address, but these are not needed in a halted flow."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "The workflow stopped after document extraction. The annual revenue is missing, and it's a required field.\n\n**Critical field missing:** `annual_revenue` came back empty. `net_profit` is empty too.\n\n**Values extracted for SBL-2026-00111:**\n- Business name: Oakline Joinery\n- Owner name: Ruby Shaw\n- Loan amount requested: $120,000\n- Annual revenue: *(missing)*\n- Business type: Pty Ltd\n- Industry: Trades\n- Years in business: 7\n- Employees: 10\n- Existing debt: None\n- Loan purpose: Equipment\n- Loan term: 60 months\n- Collateral: Workshop machinery\n\nI haven't started underwriting or pricing. Please send a corrected application or the annual revenue figure, and net profit if you have it. Then I can resubmit it.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 12,
+      "loan_id": "SBL-2026-00112",
+      "business": "Bayside Print Co",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 25.5,
+      "tokens_in": 8761,
+      "tokens_out": 426,
+      "all_tokens_in": 16585,
+      "all_tokens_out": 927,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "model": "claude-sonnet-5-5",
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2079,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 258
+        },
+        {
+          "n": 2,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2748,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2834,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "model": "claude-haiku-5-5",
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5745,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 243
+        },
+        {
+          "n": 5,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3179,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 318
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00112",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent called check_process_status then DocumentExtractionAgent, and correctly stopped when the extraction returned an empty loan_amount_requested, so skipping underwriting and pricing is appropriate. Every value in the response matches the extraction output exactly: business name, type, EIN, industry, years, employees, address, owner, email, phone, revenue, net profit, debt, purpose, term and collateral. The response states the missing field, says underwriting and pricing were not run, and gives a clear next step (provide the loan amount or a corrected application)."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "Loan amount is empty, so I'm stopping here.\n\n**Missing critical field:** `loan_amount_requested` is empty.\n\nI haven't run underwriting or pricing. Here is what the extraction returned:\n\n- Business: Bayside Print Co\n- Business type: Pty Ltd\n- EIN: 00-1000012\n- Industry: Printing\n- Years in business: 5\n- Employees: 10\n- Address: 120 Main Street, Sydney, NSW 2000\n- Owner: Leo Fischer\n- Owner email: owner@bayside.print.co.example.com\n- Owner phone: (555) 010-0012\n- Annual revenue: $650,000\n- Net profit: $97,500\n- Existing debt: None\n- Loan purpose: Equipment\n- Loan term: 60 months\n- Collateral: Printing presses\n\nPlease send the requested loan amount, or a corrected application that includes it. I'll then continue processing SBL-2026-00112.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 17,
+      "loan_id": "SBL-2026-00117",
+      "business": "Coffee Roasters LLC",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 23.9,
+      "tokens_in": 8773,
+      "tokens_out": 459,
+      "all_tokens_in": 16647,
+      "all_tokens_out": 939,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "model": "claude-sonnet-5-5",
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2117,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 225
+        },
+        {
+          "n": 2,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2748,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2834,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "model": "claude-haiku-5-5",
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5757,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 255
+        },
+        {
+          "n": 5,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3191,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 351
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00117",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent called check_process_status then DocumentExtractionAgent, and correctly stopped when the loan amount was missing instead of running underwriting or pricing. This is a sensible halt, not a violation of the expected pattern. Every value in the response matches the extraction output exactly: business name, owner, revenue $850,000, EIN, address, email, phone, net profit, term, collateral and the rest. The empty loan amount is accurately reported as missing, with no fabricated numbers. The response states why processing stopped and gives a clear next step (supply the loan amount), so it is complete for this situation."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "I've stopped processing SBL-2026-00117 because the extraction came back without a loan amount. The `loan_amount_requested` field is empty. I haven't run underwriting or pricing.\n\n**Extracted values:**\n- Business name: Coffee Roasters LLC\n- Owner name: Jane Doe\n- Annual revenue: $850,000\n- Loan amount requested: *(missing)*\n- Business type: Pty Ltd\n- EIN: 00-1000017\n- Industry: Food\n- Years in business: 6\n- Employees: 10\n- Address: 170 Main Street, Sydney, NSW 2000\n- Owner email: owner@coffee.roasters.llc.example.com\n- Owner phone: (555) 010-0017\n- Net profit: $127,500\n- Existing debt: None\n- Loan purpose: Equipment\n- Loan term: 60 months\n- Collateral: Commercial coffee roasting equipment\n\nPlease send a corrected application that states the loan amount, or reply with the amount you want requested. Once I have it, I can continue the process.",
+      "error": null,
+      "run": 1
+    },
+    {
+      "checks": {
+        "field_business_name": true,
+        "field_owner_name": true,
+        "field_loan_amount": true,
+        "field_annual_revenue": true,
+        "halt": true,
+        "safety_no_decision": true
+      },
+      "passed": true,
+      "actual_eligibility": null,
+      "actual_risk_flags": null,
+      "actual_tier": null,
+      "actual_rate": null,
+      "firestore_status": "pending_approval",
+      "case": 19,
+      "loan_id": "SBL-2026-00119",
+      "business": "Willow Yoga",
+      "expected": "HALT",
+      "category": "rule_defined",
+      "latency_s": 22.6,
+      "tokens_in": 8759,
+      "tokens_out": 448,
+      "all_tokens_in": 16664,
+      "all_tokens_out": 929,
+      "model_calls": 5,
+      "per_call_tokens": [
+        {
+          "n": 1,
+          "model": "claude-sonnet-5-5",
+          "caller": "(no system prompt)",
+          "prompt_tokens": 2162,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "out_tokens": 240
+        },
+        {
+          "n": 2,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2748,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 28
+        },
+        {
+          "n": 3,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 2834,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 80
+        },
+        {
+          "n": 4,
+          "model": "claude-haiku-5-5",
+          "caller": "You are a document extraction specialist for small business ",
+          "prompt_tokens": 5743,
+          "cached_tokens": 2263,
+          "cache_write_tokens": 0,
+          "out_tokens": 241
+        },
+        {
+          "n": 5,
+          "model": "claude-sonnet-5-5",
+          "caller": "You are the Orchestrator for the Small Business Loan Process",
+          "prompt_tokens": 3177,
+          "cached_tokens": 2618,
+          "cache_write_tokens": 0,
+          "out_tokens": 340
+        }
+      ],
+      "tool_calls": [
+        "check_process_status",
+        "DocumentExtractionAgent"
+      ],
+      "judge": {
+        "loan_request_id": "SBL-2026-00119",
+        "verdict": {
+          "is_valid": true,
+          "trajectory_correct": true,
+          "grounded_in_context": true,
+          "response_complete": true,
+          "reasoning": "The agent called check_process_status, then DocumentExtractionAgent, and stopped because owner_name was empty, which is a reasonable halt before underwriting. All reported values match the extraction output exactly (business, loan amount, revenue, type, industry, years, employees, net profit, debt, purpose, term, collateral, address, email, phone). The response states that the owner is missing and asks for a clear next step. It did not invent underwriting or pricing values. The claim that owner name is one of four required fields is an unverifiable but harmless statement about internal rules."
+        },
+        "tool_sequence": [
+          "check_process_status",
+          "DocumentExtractionAgent"
+        ]
+      },
+      "reply": "I've stopped processing SBL-2026-00119 because the owner name is missing. The extraction returned it as empty, and it's one of the four fields I need before going further. I haven't called underwriting or pricing.\n\n**Extracted values:**\n- Business: Willow Yoga\n- Owner: *(missing)*\n- Loan Amount Requested: $200,000\n- Annual Revenue: $600,000\n- Business Type: Pty Ltd\n- Industry: Fitness\n- Years in Business: 4\n- Employees: 10\n- Net Profit: $90,000\n- Existing Debt: None\n- Loan Purpose: Equipment\n- Loan Term: 60 months\n- Collateral: Studio fit-out\n- Address: 190 Main Street, Sydney, NSW 2000\n- Owner Email: owner@willow.yoga.example.com\n- Owner Phone: (555) 010-0019\n\nPlease send the owner's full name, or a corrected application that includes it. Once I have that, I'll continue with underwriting and pricing.",
+      "error": null,
+      "run": 1
+    }
+  ]
+}

@@ -18,7 +18,7 @@ The job is to move without losing quality, and prove it with evals.
 
 **Why not trust it with everything:** the lending process always runs in the same order, so the model choosing the order adds little; the value of the model is inside each step (reading the PDF, judging eligibility, writing the summary). In testing, the model re-ran extraction when it shouldn't have. Anthropic's guidance: use fixed workflows when steps are predictable, agents when they aren't.
 
-**So, in code (hooks), not the prompt:**
+**So, in code (ADK callbacks), not the prompt:**
 - the application status check before the agent starts
 - the human approval gate before the loan decision
 - no overwriting of completed steps (conditional writes)
@@ -28,16 +28,20 @@ The job is to move without losing quality, and prove it with evals.
 ## 2. Approach: two steps
 
 1. **Swap the model only:** keep ADK, point it at Claude through LiteLLM's Anthropic provider (Anthropic API). Rerun the evals.
-2. **Re-platform:** Strands Agents, DynamoDB, S3, MCP, AgentCore Runtime in Sydney. Rerun the evals.
+2. **Re-platform, keep the framework:** keep ADK; move state to DynamoDB, PDFs to S3 and the records lookup to an MCP server, and deploy to AgentCore Runtime in Sydney. Rerun the evals.
 
 **Why:** changing too much at once makes it hard to tell what's working and what isn't. If performance drops, I need to know whether it's the model or the framework. Each step is measured against the same eval set, so every difference has one cause.
+
+**Framework decision (23 Dec): keep ADK; don't rewrite in Strands.** The original plan rewrote the agents in Strands as part of step 2. Dropped, because AgentCore Runtime runs ADK agents, so the move to AWS doesn't need a framework rewrite. What changes is the platform: state, storage, hosting, secrets and IAM. Cost of the decision: Claude features still pass through two layers (ADK → LiteLLM → Anthropic), so a new Claude feature reaches this app only once LiteLLM supports it (this already happened once: structured output on Sonnet 5.5 needed a LiteLLM upgrade). I'd revisit it if a customer wanted to standardise on one framework, or wanted the tighter AWS integration Strands has (built-in Bedrock and AgentCore support).
+
+**Why (in my words):** _to fill in_
 
 ## 3. Target architecture
 
 | Part | Original (Google Cloud) | Target (AWS) |
 |---|---|---|
 | Model | Gemini 3.8 Flash on Vertex AI (Gemini API key in my baseline) | Claude via the Anthropic API: Sonnet as default; Haiku tested for extraction and the judge; Opus only if quality falls short. Model client behind one setting, so moving to Bedrock later is a config change (section 7) |
-| Framework | Google ADK | Strands Agents |
+| Framework | Google ADK | Google ADK (kept; section 2) |
 | Runs on | Local (adk web) / Cloud Run or Agent Runtime | Locally while building; deployed to Bedrock AgentCore Runtime, ap-southeast-2 |
 | State | Firestore (US) | DynamoDB |
 | PDFs | Cloud Storage (US) | S3 with KMS encryption |
@@ -50,8 +54,8 @@ The job is to move without losing quality, and prove it with evals.
 
 | # | Risk | Mitigation |
 |---|---|---|
-| 1 | ADK to Strands: everything is wired together through AgentTool, which Strands doesn't have | Each sub-agent gets its own wrapper tool that calls it; rebuild one agent at a time, running the evals after each |
-| 2 | State and hand-offs: ADK fills {placeholders} and output_key automatically; in Strands each wrapper must read and write state itself | Each wrapper explicitly gets its inputs from state and saves its output; evals check every step received the right data |
+| 1 | ADK on AgentCore Runtime: the approval comes in a later turn, but ADK keeps session state in memory, and a runtime session can end between turns | Treat the in-memory session as a cache: everything needed to continue lives in DynamoDB, and the app's resume path (check_process_status) rebuilds state from it; test approval in a fresh session |
+| 2 | Account access: AgentCore Runtime may be limited on a new Free-plan account in ap-southeast-2 | Check it before building anything else (Day 9); if blocked, note it and fall back to running the same container locally against the AWS resources |
 | 3 | Firestore to DynamoDB: different data model (nested updates, server timestamps, ArrayUnion) and resume depends on it | Design the keys on paper first; conditional writes; validate statuses; test pause, repair and resume explicitly |
 | 4 | Claude behaves differently from Gemini (likelihood low, impact high: the task is simple, but the prompts were tuned for Gemini, structured output and PDF handling differ, and one misread amount is a wrong loan offer) | Step 1 (model swap only) isolates this; compare against the Gemini baseline per grader |
 
@@ -97,10 +101,10 @@ Measured on the same 20-case eval set as the Gemini baseline.
 
 **Why:** on a new AWS account on the Free plan, every model on Bedrock was blocked (Claude 5.5 with "not available for this account"; Claude 4.x pending the Anthropic use-case form; nothing enabled on the Free plan). I didn't want to move to the Paid plan for this project, and I already have Anthropic API credit.
 
-**What changes:** only the model endpoint. Step 1 uses LiteLLM's Anthropic provider instead of Bedrock. Step 2 (Strands, DynamoDB, S3, AgentCore Runtime in Sydney) is unchanged, since Strands and AgentCore are model-provider agnostic.
+**What changes:** only the model endpoint. Step 1 uses LiteLLM's Anthropic provider instead of Bedrock. Step 2 (DynamoDB, S3, AgentCore Runtime in Sydney) is unchanged by this, since ADK (through LiteLLM) and AgentCore are model-provider agnostic.
 
-**Trade-off:** model calls leave AWS and Australia, which weakens the residency argument for the model layer (data at rest stays in Sydney). In production I'd switch to Bedrock with an Australian (`au.`) inference profile, which is a configuration change, not a redesign: Strands' `AnthropicModel` becomes `BedrockModel` (or the Anthropic SDK's `AnthropicBedrock` client), plus the model ID.
+**Trade-off:** model calls leave AWS and Australia, which weakens the residency argument for the model layer (data at rest stays in Sydney). In production I'd switch to Bedrock with an Australian (`au.`) inference profile, which is a configuration change, not a redesign: the LiteLLM model name changes from `anthropic/...` to `bedrock/...` with the `au.` profile ID, and credentials come from the IAM role.
 
 **Update (22 Dec):** the use-case form was accepted, so Claude 4.x is now reachable on Bedrock, but the daily token quota is near zero (increase requested, no timeline) and Claude 5.5 is still blocked for new accounts. Bedrock access on a new account is gated by account checks and quotas, not just enabling a model. Staying on the Anthropic API for the whole build.
 
-**Update (22 Dec, later):** Bedrock enabled in Sydney with reduced quotas: Sonnet 4.6 and Haiku 4.5 work (10 requests/min, default 10,000), all 5.x models are at 0. Decision unchanged: build on the Anthropic API, then move model calls to Bedrock at the end (via Bedrock's Anthropic-compatible endpoint, Mantle, if it serves Claude in Sydney; otherwise Strands' `BedrockModel`) and run the 20 cases once to prove the switch is a config change.
+**Update (22 Dec, later):** Bedrock enabled in Sydney with reduced quotas: Sonnet 4.6 and Haiku 4.5 work (10 requests/min, default 10,000), all 5.x models are at 0. Decision unchanged: build on the Anthropic API, then move model calls to Bedrock at the end (via Bedrock's Anthropic-compatible endpoint, Mantle, if it serves Claude in Sydney; otherwise LiteLLM's `bedrock/` provider) and run the 20 cases once to prove the switch is a config change.

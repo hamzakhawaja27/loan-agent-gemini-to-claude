@@ -22,6 +22,8 @@ _How does the orchestrator move a loan PDF through extraction, underwriting, pri
 
 Found with: `grep -rnE "google\.|gemini|firestore|storage|vertex|genai" app/ --include=*.py`
 
+**23 Dec: framework kept as ADK (DESIGN.md section 2).** Where the replacement column says Strands (agents, hooks, @tool), read it as ADK unchanged; the platform rows (Firestore → DynamoDB, Cloud Storage → S3, Secrets Manager, CDK, AgentCore) still apply.
+
 Columns 1–2 come from the scan. Fill columns 3–6 on day 2, after reading each file. Difficulty: L = find-and-replace, M = logic changes, H = redesign.
 
 | File | Google dependency | What it does in this app | AWS / Claude replacement | Difficulty (L/M/H) | Risk / notes |
@@ -156,6 +158,8 @@ Concepts learned (22 Dec):
 - Answer caching (same question, saved answer) is a different, app-level cache.
 - The same PDF costs very different tokens per model: Claude sends extracted text plus a page image (thousands of tokens a page); Gemini compresses a page to ~258 tokens. Compare cost per application measured in runs, not price per token.
 
+23 Dec: Step 1 done: Claude on the Anthropic API, cost per application from US$0.127 to US$0.054 (PDF only to extraction, prompt caching, Haiku for extraction), and the halt fix (a prompt rule, not a bigger model). Decided to keep ADK rather than rewrite in Strands: AgentCore Runtime runs ADK agents, so the move to AWS is a platform change (DynamoDB, S3, Secrets Manager, IAM, AgentCore in Sydney), not a framework rewrite. Saves about 2.5 days; target finish back to 31 Dec. Surprised me: the plan had assumed Strands without ever writing down why.
+
 ## Eval results
 
 How to run: `uv run python evals/run_evals.py --label <name>` (all 20 cases; `--cases 1,4,11` for a subset; `--repeat 3` for consistency). Results are saved in `evals/results/<label>_<time>.json`. Cases are split into **rule_defined** (the rules clearly decide) and **gap** (the rules are silent or ambiguous, so the model improvises).
@@ -175,7 +179,7 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 | claude-sonnet-orch-haiku-extract | 23 Dec | claude-cached + Haiku 5.5 for extraction only (chosen setup: Sonnet orchestrator) | **16/20** | **11/13** | **5/7** | 80/80 | 20/20 | 60s / 64s | **~US$0.054 per application** (orchestrator US$0.020, underwriting US$0.021, judge US$0.011) |
 | claude-orch-thinking-smoke | 23 Dec | Chosen setup + orchestrator thinking (reasoning_effort=medium), cases 1, 11, 12, 17, 19 | 5/5 | 5/5 | - | 20/20 | 5/5 | 31s / 59s | halt cases US$0.017-0.022; 11 and 19 still called UnderwritingAgent; judge blocked 19 |
 | claude-halt-prompt-smoke | 23 Dec | Chosen setup, no thinking, + halt step in orchestrator prompt, cases 1, 11, 12, 17, 19 | 5/5 | 5/5 | - | 20/20 | 5/5 | 26s / 64s | halt cases ~US$0.015; all 4 halts stopped after extraction; judge accepted all 5 |
-| claude-aws | | Claude via Anthropic API, Strands, AgentCore Sydney | | | | | | | |
+| claude-aws | | Claude via Anthropic API, ADK on AgentCore Sydney, DynamoDB, S3 | | | | | | | |
 
 Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
 
