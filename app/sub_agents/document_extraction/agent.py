@@ -42,7 +42,7 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 
 document_extraction_agent = LlmAgent(
     name="DocumentExtractionAgent",
-    model=make_model(MODEL_NAME),
+    model=make_model(os.getenv("EXTRACTION_MODEL") or MODEL_NAME),  # per-agent model; defaults to MODEL_NAME
     generate_content_config=GenerateContentConfig(
         http_options=HttpOptions(
             retry_options=HttpRetryOptions(initial_delay=1, attempts=2),

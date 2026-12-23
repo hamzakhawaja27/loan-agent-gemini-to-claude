@@ -32,10 +32,16 @@ def _cache_points():
     return [{"location": "message", "role": "system"}]
 
 
-def make_model(model_name: str):
+def make_model(model_name: str, reasoning_effort: str | None = None):
+    """reasoning_effort ("low" / "medium" / "high"): turn on Claude's thinking for this
+    agent. LiteLLM maps it to Anthropic's thinking setting (adaptive thinking on newer
+    models). Thinking tokens are billed as output. None = no thinking (default)."""
     if uses_litellm(model_name):
+        kwargs = {}
         points = _cache_points()
         if points and model_name.startswith("anthropic/"):
-            return LiteLlm(model=model_name, cache_control_injection_points=points)
-        return LiteLlm(model=model_name)
+            kwargs["cache_control_injection_points"] = points
+        if reasoning_effort:
+            kwargs["reasoning_effort"] = reasoning_effort
+        return LiteLlm(model=model_name, **kwargs)
     return GeminiPreview(model=model_name)

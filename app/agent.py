@@ -59,7 +59,10 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 # --- Root Orchestrator Agent ---
 root_agent = LlmAgent(
     name="SmallBusinessLoanOrchestratorAgent",
-    model=make_model(MODEL_NAME),
+    model=make_model(
+        os.getenv("ORCHESTRATOR_MODEL") or MODEL_NAME,
+        reasoning_effort=os.getenv("ORCHESTRATOR_REASONING_EFFORT"),  # e.g. "medium"; unset = no thinking
+    ),  # per-agent model; defaults to MODEL_NAME
     generate_content_config=GenerateContentConfig(
         http_options=HttpOptions(
             retry_options=HttpRetryOptions(initial_delay=1, attempts=2),

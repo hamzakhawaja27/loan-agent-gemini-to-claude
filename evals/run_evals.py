@@ -103,6 +103,7 @@ class _LiteLLMTokenCounter(CustomLogger):
             system = " ".join(b.get("text", "") for b in system if isinstance(b, dict))
         TOKENS["per_call"].append({
             "n": TOKENS["calls"],
+            "model": kwargs.get("model"),
             "caller": " ".join((system or "(no system prompt)").split())[:60],
             "prompt_tokens": prompt,
             "cached_tokens": cache_read,
@@ -236,7 +237,7 @@ async def run_case(runner, sessions, state_service, row: dict) -> dict:
                 tokens_in += event.usage_metadata.prompt_token_count or 0
                 tokens_out += event.usage_metadata.candidates_token_count or 0
             if event.is_final_response() and event.content and event.content.parts:
-                reply = "".join(p.text or "" for p in event.content.parts)
+                reply = "".join(p.text or "" for p in event.content.parts if not getattr(p, "thought", False))  # skip thinking parts
     except Exception as e:  # keep going: one failed case shouldn't stop the run
         error = f"{type(e).__name__}: {e}"
     latency = time.perf_counter() - start

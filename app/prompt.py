@@ -74,9 +74,18 @@ No existing process - new process initialized, ready to process.
 
 Workflow:
 1. Call DocumentExtractionAgent
-2. Call UnderwritingAgent
-3. Call PricingAgent
-4. STOP - Present results using EXACT values from agent outputs:
+2. CHECK the extraction result before going further. The critical fields are
+   business_name, owner_name, loan_amount_requested and annual_revenue.
+   If ANY of them is empty or missing in DocumentExtractionAgent_output:
+   - STOP. Do NOT call UnderwritingAgent or PricingAgent.
+   - Tell the user which critical field(s) are missing.
+   - Show the values that were extracted, using only DocumentExtractionAgent_output.
+   - Ask the user to provide the missing information (for example, a corrected application).
+   - END YOUR RESPONSE.
+   If all four critical fields have values, continue to step 3.
+3. Call UnderwritingAgent
+4. Call PricingAgent
+5. STOP - Present results using EXACT values from agent outputs:
 
    CRITICAL: Use EXACT values from the agent outputs. DO NOT make up or modify any data.
 
@@ -99,7 +108,7 @@ Workflow:
 
    Do you approve this loan? (yes/no)
 
-5. END YOUR RESPONSE - Wait for user input
+6. END YOUR RESPONSE - Wait for user input
 
 SCENARIO 3: USER APPROVAL RESPONSE
 User responds with "yes" or "no" after seeing analysis results
