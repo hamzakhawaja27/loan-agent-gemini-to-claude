@@ -34,7 +34,7 @@ The job is to move without losing quality, and prove it with evals.
 
 **Framework decision (23 Dec): keep ADK; don't rewrite in Strands.** The original plan rewrote the agents in Strands as part of step 2. Dropped, because AgentCore Runtime runs ADK agents, so the move to AWS doesn't need a framework rewrite. What changes is the platform: state, storage, hosting, secrets and IAM. Cost of the decision: Claude features still pass through two layers (ADK → LiteLLM → Anthropic), so a new Claude feature reaches this app only once LiteLLM supports it (this already happened once: structured output on Sonnet 5.5 needed a LiteLLM upgrade). I'd revisit it if a customer wanted to standardise on one framework, or wanted the tighter AWS integration Strands has (built-in Bedrock and AgentCore support).
 
-**Why (in my words):** _to fill in_
+**Why (in my words):** keeping ADK saves time. Strands has one real advantage: a shorter path to Claude (no LiteLLM layer). It wasn't worth 2.5 days for this app, so I took the cheaper option and noted when I'd revisit it. Plan: finish everything on ADK by 31 Dec, then rewrite in Strands as a separate learning exercise, measured on the same 20 evals.
 
 ## 3. Target architecture
 

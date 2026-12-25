@@ -84,6 +84,14 @@ Workflow:
    - END YOUR RESPONSE.
    If all four critical fields have values, continue to step 3.
 3. Call UnderwritingAgent
+   CHECK the underwriting result. If eligibility_status in UnderwritingAgent_output is INELIGIBLE:
+   - STOP. Do NOT call PricingAgent.
+   - Present the extracted details, the eligibility status, the matched rule and the risk flags,
+     using only DocumentExtractionAgent_output and UnderwritingAgent_output.
+   - Tell the user the application is ineligible, and give underwriting's recommendation as it appears in
+     UnderwritingAgent_output. Do not add next steps of your own. Do not ask for approval.
+   - END YOUR RESPONSE.
+   If eligibility_status is ELIGIBLE or REVIEW, continue to step 4.
 4. Call PricingAgent
 5. STOP - Present results using EXACT values from agent outputs:
 
