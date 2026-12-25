@@ -21,6 +21,8 @@ import os
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_request import LlmRequest
 from google.cloud import storage
+
+from app.shared_libraries.s3_docs import download_document
 from google.genai import types
 
 from app.shared_libraries.logging_config import get_logger
@@ -131,9 +133,19 @@ async def _load_document_from_gcs(bucket_name: str, blob_name: str) -> bytes:
     return await asyncio.to_thread(_download)
 
 
-def _get_inline_doc(state: dict) -> types.Part | None:
-    """Helper to extract document from session state."""
+async def _get_inline_doc(state: dict) -> types.Part | None:
+    """Helper to extract document from session state (or S3, if state holds a key)."""
     inline_doc = state.get("inline_document")
+    if inline_doc and isinstance(inline_doc, dict) and inline_doc.get("s3_key"):
+        mime_type = inline_doc.get("mime_type", "application/pdf")
+        try:
+            raw_bytes = await download_document(inline_doc["s3_key"])
+            return types.Part(
+                inline_data=types.Blob(mime_type=mime_type, data=raw_bytes)
+            )
+        except Exception as e:
+            logger.error(f"Failed to load document from S3: {e}")
+            return None
     if inline_doc and isinstance(inline_doc, dict):
         data_b64 = inline_doc.get("data", "")
         mime_type = inline_doc.get("mime_type", "application/pdf")
@@ -223,7 +235,7 @@ async def inject_document_into_request(
     2. Artifact service — file uploaded through Gemini Enterprise (AgentSpace),
     3. GCS fallback — if enabled by presence of keywords in user request
     """
-    doc_part = _get_inline_doc(callback_context.state)
+    doc_part = await _get_inline_doc(callback_context.state)
 
     if doc_part is None:
         doc_part = await _get_artifact_doc(callback_context)

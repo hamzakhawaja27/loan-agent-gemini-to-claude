@@ -25,6 +25,7 @@ from google.adk.agents.callback_context import CallbackContext
 from google.genai import types
 
 from app.shared_libraries.logging_config import get_logger
+from app.shared_libraries.s3_docs import docs_bucket, document_key, upload_document
 from app.shared_libraries.request_id_utils import (
     extract_request_id_from_text,
 )
@@ -115,11 +116,28 @@ async def _store_inline_document_if_needed(
         return
 
     inline_doc = _extract_inline_document_from_user_content(callback_context)
-    if inline_doc:
-        callback_context.state["inline_document"] = inline_doc
-        logger.info(
-            f"Stored inline document in session state: {inline_doc['filename']}"
+    if not inline_doc:
+        return
+
+    if docs_bucket():
+        # Migration: the PDF goes to S3; state keeps only a pointer to it.
+        loan_id = callback_context.state.get("loan_request_id", "unknown")
+        key = document_key(loan_id, inline_doc["filename"])
+        await upload_document(
+            key, base64.b64decode(inline_doc["data"]), inline_doc["mime_type"]
         )
+        callback_context.state["inline_document"] = {
+            "mime_type": inline_doc["mime_type"],
+            "filename": inline_doc["filename"],
+            "s3_key": key,
+        }
+        logger.info(f"Stored document in S3, key in session state: {key}")
+        return
+
+    callback_context.state["inline_document"] = inline_doc
+    logger.info(
+        f"Stored inline document in session state: {inline_doc['filename']}"
+    )
 
 
 async def extract_request_id_from_request(

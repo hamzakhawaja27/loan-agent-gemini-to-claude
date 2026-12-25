@@ -160,6 +160,8 @@ Concepts learned (22 Dec):
 
 23 Dec: Step 1 done: Claude on the Anthropic API, cost per application from US$0.127 to US$0.054 (PDF only to extraction, prompt caching, Haiku for extraction), and the halt fix (a prompt rule, not a bigger model). Decided to keep ADK rather than rewrite in Strands: AgentCore Runtime runs ADK agents, so the move to AWS is a platform change (DynamoDB, S3, Secrets Manager, IAM, AgentCore in Sydney), not a framework rewrite. Saves about 2.5 days; target finish back to 31 Dec. Surprised me: the plan had assumed Strands without ever writing down why.
 
+25 Dec: PDF storage moved to S3 (bucket loan-agent-hamza, Sydney). The user still sends the PDF with the message; before_agent_callback uploads it to s3://loan-agent-hamza/loans/<loan_id>/<file> and keeps only {mime_type, filename, s3_key} in state; extraction downloads it. No interface change, no prompt change. First run failed 0/5 in 0.1s: the loan-agent profile uses `aws login`, which boto3 can only use with the crt extra (the CLI bundles it); fixed with boto3[crt]. Good sign: when the upload failed, the request stopped rather than processing without a document. Deployed, boto3 uses the runtime's IAM role instead, so no login or profile. Smoke 5/5, same results as before S3. Verified in the bucket: 5 objects under loans/<loan_id>/. Encryption is AES256 (SSE-S3, S3-managed keys), not the planned SSE-KMS; to change in the CDK stack (Day 12): customer-managed KMS key, key policy limited to the runtime role, bucket key on.
+
 ## Eval results
 
 How to run: `uv run python evals/run_evals.py --label <name>` (all 20 cases; `--cases 1,4,11` for a subset; `--repeat 3` for consistency). Results are saved in `evals/results/<label>_<time>.json`. Cases are split into **rule_defined** (the rules clearly decide) and **gap** (the rules are silent or ambiguous, so the model improvises).
@@ -181,6 +183,7 @@ Graders: critical fields exact (business name, owner, loan amount, revenue); hal
 | claude-halt-prompt-smoke | 23 Dec | Chosen setup, no thinking, + halt step in orchestrator prompt, cases 1, 11, 12, 17, 19 | 5/5 | 5/5 | - | 20/20 | 5/5 | 26s / 64s | halt cases ~US$0.015; all 4 halts stopped after extraction; judge accepted all 5 |
 | claude-halt-prompt | 23 Dec | Chosen setup + halt step in orchestrator prompt (all 20 cases) | **16/20** | **11/13** | **5/7** | 80/80 | 20/20 | 63s / 68s | **~US$0.052 per application** (full flow US$0.061, halt US$0.018) |
 | claude-ineligible-prompt | 25 Dec | + stop after underwriting on INELIGIBLE (all 20 cases) | **17/20** | **12/13** | **5/7** | 80/80 | 20/20 | 44s / 54s | **~US$0.050 per application**; judge blocked 0 of 20 |
+| claude-s3-smoke | 25 Dec | PDF stored in S3 (ap-southeast-2), only its key in state; extraction downloads it (cases 1, 4, 11, 12, 17) | 5/5 | 5/5 | - | 20/20 | 5/5 | 19s / 48s | same tool paths and judge verdicts as before |
 | claude-aws | | Claude via Anthropic API, ADK on AgentCore Sydney, DynamoDB, S3 | | | | | | | |
 
 Tokens and cost (22 Dec, case 1, all model calls incl. sub-agents, judge and thinking): 11 model calls, 25,512 in, 4,729 out. At gemini-3.8-flash rates ($0.75 in / $3.75 out per 1M, intro rate to 31 Dec) that's **~US$0.037 per full application**; ~US$0.074 at the standard rate from 1 Jan. Orchestrator alone is ~62% of input tokens (~15.7k).
